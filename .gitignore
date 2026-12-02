@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Test output
+coverage/
+test-results.txt
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
