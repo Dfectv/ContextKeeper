@@ -1,92 +1,318 @@
+
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101b2d" />
-  <meta name="description" content="ContextKeeper: a small memory and retrieval prototype for CSC 193A and ContextCon." />
-  <title>ContextKeeper | Personal Memory Lab</title>
-  <link rel="stylesheet" href="styles.css" />
-  <script type="module" src="app.js"></script>
-</head>
-<body>
-  <div class="site-shell">
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="ContextKeeper home">
-        <span class="brand-symbol" aria-hidden="true">✦</span>
-        <span>ContextKeeper<span class="brand-dot">.</span></span>
-      </a>
-      <span class="header-tag">CSC 193A · ContextCon prototype</span>
-    </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta name="theme-color" content="#101b2d" />
+    <meta
+      name="description"
+      content="ContextKeeper: a small memory and retrieval prototype for CSC 193A and ContextCon."
+    />
+    <title>ContextKeeper | Personal Memory Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="online-dot"></span> Browser-based prototype</div>
-          <h1 id="hero-title">Good ideas are worth <span>remembering.</span></h1>
-          <p>Save useful information, keep it organized, and find it later—even after starting a new browser session.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#editor">Add your first memory <span aria-hidden="true">↗</span></a>
-            <button class="button button-outline" type="button" id="seedButton">Load sample memories</button>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="brain-icon">✧</div>
-          <div class="orbit-label label-one">Learn</div>
-          <div class="orbit-label label-two">Store</div>
-          <div class="orbit-label label-three">Recall</div>
-        </div>
-      </section>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="ContextKeeper home">
+          <span class="brand-symbol" aria-hidden="true">✦</span>
+          <span>ContextKeeper<span class="brand-dot">.</span></span>
+        </a>
+        <span class="header-tag">CSC 193A · ContextCon prototype</span>
+      </header>
 
-      <section class="statistics" aria-label="Memory statistics">
-        <div class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><div><strong id="totalCount">0</strong><span>Memories saved</span></div></div>
-        <div class="stat-card"><span class="stat-icon" aria-hidden="true">◇</span><div><strong id="pinnedCount">0</strong><span>Pinned memories</span></div></div>
-        <div class="stat-card"><span class="stat-icon" aria-hidden="true">▦</span><div><strong id="categoryCount">0</strong><span>Categories used</span></div></div>
-      </section>
-
-      <div class="workspace">
-        <section class="panel editor-panel" id="editor" aria-labelledby="editor-title">
-          <div class="panel-heading">
-            <div><span class="section-kicker">01 / CAPTURE</span><h2 id="editor-title">Remember something</h2></div>
-            <span class="panel-icon" aria-hidden="true">＋</span>
-          </div>
-          <p class="panel-intro">A preference, project decision, useful fact, or task—give it a home.</p>
-          <form id="memoryForm">
-            <label for="memoryTitle">Title <span aria-hidden="true">*</span></label>
-            <input type="text" id="memoryTitle" maxlength="80" placeholder="e.g., CSC 193A final project" required />
-            <label for="memoryContent">What should be remembered? <span aria-hidden="true">*</span></label>
-            <textarea id="memoryContent" rows="5" maxlength="2000" placeholder="Write a useful detail you'll want to find later..." required></textarea>
-            <div class="field-row">
-              <div><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="Fact">Fact</option><option value="Preference">Preference</option><option value="Decision">Decision</option><option value="Task">Task</option></select></div>
-              <div><label for="memoryTags">Tags</label><input type="text" id="memoryTags" maxlength="120" placeholder="school, project" /></div>
+      <main id="top">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="online-dot"></span>
+              Browser-based prototype
             </div>
-            <label class="check-label"><input type="checkbox" id="memoryPinned" /><span>Pin this memory for easy access</span></label>
-            <div class="form-actions"><button class="button button-primary" type="submit" id="saveButton">Save memory <span aria-hidden="true">→</span></button><button class="button button-subtle" id="cancelButton" type="button" hidden>Cancel edit</button></div>
-          </form>
-        </section>
 
-        <section class="panel recall-panel" aria-labelledby="recall-title">
-          <div class="panel-heading"><div><span class="section-kicker">02 / RETRIEVE</span><h2 id="recall-title">Ask your memory</h2></div><span class="panel-icon" aria-hidden="true">⌕</span></div>
-          <p class="panel-intro">Describe what you want to find in natural language. We'll rank saved notes by matching terms.</p>
-          <form id="recallForm" class="recall-form"><label for="recallQuery">What are you looking for?</label><input id="recallQuery" type="search" placeholder="What did I decide about my project?" required maxlength="180" /><button class="button button-primary" type="submit">Find memories <span aria-hidden="true">→</span></button></form>
-          <div class="recall-output" id="recallResults" aria-live="polite" aria-label="Recall search results">
-            <div class="empty-recall"><span class="empty-symbol" aria-hidden="true">⌁</span><strong>Your memory is ready.</strong><p>Add some notes, then ask a question to recall them.</p></div>
+            <h1 id="hero-title">
+              Good ideas are worth <span>remembering.</span>
+            </h1>
+            <p>
+              Save useful information, keep it organized, and find it
+              later—even after starting a new browser session.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button button-primary" href="#editor">
+                Add your first memory
+                <span aria-hidden="true">↗</span>
+              </a>
+              <button
+                class="button button-outline"
+                type="button"
+                id="seedButton"
+              >
+                Load sample memories
+              </button>
+            </div>
           </div>
-          <div class="note"><span aria-hidden="true">ⓘ</span> This prototype uses local keyword matching, not a generative AI model or Meko. A future integration could add semantic search.</div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="brain-icon">✧</div>
+            <div class="orbit-label label-one">Learn</div>
+            <div class="orbit-label label-two">Store</div>
+            <div class="orbit-label label-three">Recall</div>
+          </div>
         </section>
-      </div>
 
-      <section class="panel library-panel" id="library" aria-labelledby="library-title">
-        <div class="library-heading"><div><span class="section-kicker">03 / YOUR LIBRARY</span><h2 id="library-title">Saved memories</h2></div><div class="library-actions"><button class="button button-small button-outline" id="exportButton" type="button">Export JSON</button><label class="button button-small button-outline file-label" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json,.json" hidden /></div></div>
-        <div class="filter-row"><label class="visually-hidden" for="filterQuery">Search saved memories</label><input id="filterQuery" type="search" placeholder="Search your library..." /><label class="visually-hidden" for="filterCategory">Filter by category</label><select id="filterCategory"><option value="All">All categories</option><option value="Fact">Fact</option><option value="Preference">Preference</option><option value="Decision">Decision</option><option value="Task">Task</option></select></div>
-        <div id="memoryList" class="memory-grid" aria-live="polite"></div>
-        <div class="library-footer"><span>Saved only in this browser on this device.</span><button type="button" id="clearButton" class="text-danger">Delete all memories</button></div>
-      </section>
-    </main>
+        <section class="statistics" aria-label="Memory statistics">
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">▤</span>
+            <div>
+              <strong id="totalCount">0</strong>
+              <span>Memories saved</span>
+            </div>
+          </div>
 
-    <footer class="site-footer"><span>ContextKeeper — Web Programming prototype</span><span>Built with HTML · CSS · JavaScript</span></footer>
-  </div>
-  <div class="toast" role="status" aria-live="polite" id="toast"></div>
-</body>
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">◇</span>
+            <div>
+              <strong id="pinnedCount">0</strong>
+              <span>Pinned memories</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">▦</span>
+            <div>
+              <strong id="categoryCount">0</strong>
+              <span>Categories used</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="workspace">
+          <section
+            class="panel editor-panel"
+            id="editor"
+            aria-labelledby="editor-title"
+          >
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">01 / CAPTURE</span>
+                <h2 id="editor-title">Remember something</h2>
+              </div>
+              <span class="panel-icon" aria-hidden="true">＋</span>
+            </div>
+
+            <p class="panel-intro">
+              A preference, project decision, useful fact, or task—give it a
+              home.
+            </p>
+
+            <form id="memoryForm">
+              <label for="memoryTitle">
+                Title <span aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="memoryTitle"
+                maxlength="80"
+                placeholder="e.g., CSC 193A final project"
+                required
+              />
+
+              <label for="memoryContent">
+                What should be remembered?
+                <span aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="memoryContent"
+                rows="5"
+                maxlength="2000"
+                placeholder="Write a useful detail you'll want to find later..."
+                required
+              ></textarea>
+
+              <div class="field-row">
+                <div>
+                  <label for="memoryCategory">Category</label>
+                  <select id="memoryCategory">
+                    <option value="Fact">Fact</option>
+                    <option value="Preference">Preference</option>
+                    <option value="Decision">Decision</option>
+                    <option value="Task">Task</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="memoryTags">Tags</label>
+                  <input
+                    type="text"
+                    id="memoryTags"
+                    maxlength="120"
+                    placeholder="school, project"
+                  />
+                </div>
+              </div>
+
+              <label class="check-label">
+                <input type="checkbox" id="memoryPinned" />
+                <span>Pin this memory for easy access</span>
+              </label>
+
+              <div class="form-actions">
+                <button
+                  class="button button-primary"
+                  type="submit"
+                  id="saveButton"
+                >
+                  Save memory <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  class="button button-subtle"
+                  id="cancelButton"
+                  type="button"
+                  hidden
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section
+            class="panel recall-panel"
+            aria-labelledby="recall-title"
+          >
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">02 / RETRIEVE</span>
+                <h2 id="recall-title">Ask your memory</h2>
+              </div>
+              <span class="panel-icon" aria-hidden="true">⌕</span>
+            </div>
+
+            <p class="panel-intro">
+              Describe what you want to find in natural language. We'll
+              rank saved notes by matching terms.
+            </p>
+
+            <form id="recallForm" class="recall-form">
+              <label for="recallQuery">What are you looking for?</label>
+              <input
+                id="recallQuery"
+                type="search"
+                placeholder="What did I decide about my project?"
+                required
+                maxlength="180"
+              />
+              <button class="button button-primary" type="submit">
+                Find memories <span aria-hidden="true">→</span>
+              </button>
+            </form>
+
+            <div
+              class="recall-output"
+              id="recallResults"
+              aria-live="polite"
+              aria-label="Recall search results"
+            >
+              <div class="empty-recall">
+                <span class="empty-symbol" aria-hidden="true">⌁</span>
+                <strong>Your memory is ready.</strong>
+                <p>Add some notes, then ask a question to recall them.</p>
+              </div>
+            </div>
+
+            <div class="note">
+              <span aria-hidden="true">ⓘ</span>
+              This prototype uses local keyword matching, not a generative
+              AI model or Meko. A future integration could add semantic search.
+            </div>
+          </section>
+        </div>
+
+        <section
+          class="panel library-panel"
+          id="library"
+          aria-labelledby="library-title"
+        >
+          <div class="library-heading">
+            <div>
+              <span class="section-kicker">03 / YOUR LIBRARY</span>
+              <h2 id="library-title">Saved memories</h2>
+            </div>
+
+            <div class="library-actions">
+              <button
+                class="button button-small button-outline"
+                id="exportButton"
+                type="button"
+              >
+                Export JSON
+              </button>
+              <label
+                class="button button-small button-outline file-label"
+                for="importFile"
+              >
+                Import JSON
+              </label>
+              <input
+                id="importFile"
+                type="file"
+                accept="application/json,.json"
+                hidden
+              />
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <label class="visually-hidden" for="filterQuery">
+              Search saved memories
+            </label>
+            <input
+              id="filterQuery"
+              type="search"
+              placeholder="Search your library..."
+            />
+
+            <label class="visually-hidden" for="filterCategory">
+              Filter by category
+            </label>
+            <select id="filterCategory">
+              <option value="All">All categories</option>
+              <option value="Fact">Fact</option>
+              <option value="Preference">Preference</option>
+              <option value="Decision">Decision</option>
+              <option value="Task">Task</option>
+            </select>
+          </div>
+
+          <div
+            id="memoryList"
+            class="memory-grid"
+            aria-live="polite"
+          ></div>
+
+          <div class="library-footer">
+            <span>Saved only in this browser on this device.</span>
+            <button type="button" id="clearButton" class="text-danger">
+              Delete all memories
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>ContextKeeper — Web Programming prototype</span>
+        <span>Built with HTML · CSS · JavaScript</span>
+      </footer>
+    </div>
+
+    <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  </body>
 </html>
