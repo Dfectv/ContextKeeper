@@ -4,8 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test"
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test tests/memory-core.test.mjs tests/meko-core.test.mjs"
   },
-  "engines": {"node": ">=20"}
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.4.0"
+  }
 }

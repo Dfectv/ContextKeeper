@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -303,6 +302,82 @@
             <button type="button" id="clearButton" class="text-danger">
               Delete all memories
             </button>
+          </div>
+        </section>
+
+        <section
+          class="panel meko-panel"
+          aria-labelledby="meko-title"
+          id="meko"
+        >
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">04 / CLOUD MEMORY</span>
+              <h2 id="meko-title">Meko Context Engine</h2>
+            </div>
+            <span class="meko-status" id="mekoStatus">
+              Checking Meko connection...
+            </span>
+          </div>
+
+          <p class="panel-intro">
+            Save and recall memories using Meko's cloud-based memory tools.
+            Cloud memories are separate from the local library above.
+          </p>
+
+          <div class="meko-workspace">
+            <form id="mekoSaveForm" class="meko-form">
+              <h3>Save to Meko</h3>
+              <label for="mekoTitle">Title</label>
+              <input
+                id="mekoTitle"
+                type="text"
+                maxlength="80"
+                required
+                placeholder="e.g., Web project theme"
+              />
+              <label for="mekoContent">Memory</label>
+              <textarea
+                id="mekoContent"
+                rows="4"
+                maxlength="2000"
+                required
+                placeholder="Information to remember across sessions..."
+              ></textarea>
+              <button
+                id="mekoSaveButton"
+                type="submit"
+                class="button button-primary"
+              >
+                Save to Meko →
+              </button>
+            </form>
+
+            <form id="mekoSearchForm" class="meko-form">
+              <h3>Search Meko memories</h3>
+              <label for="mekoQuery">Your question</label>
+              <input
+                id="mekoQuery"
+                type="search"
+                maxlength="180"
+                required
+                placeholder="What colors does ContextKeeper use?"
+              />
+              <button
+                id="mekoSearchButton"
+                type="submit"
+                class="button button-primary"
+              >
+                Search Meko →
+              </button>
+              <div
+                id="mekoResults"
+                class="meko-results"
+                aria-live="polite"
+              >
+                Meko search results will appear here.
+              </div>
+            </form>
           </div>
         </section>
       </main>

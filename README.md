@@ -1,82 +1,87 @@
 # ContextKeeper — CSC 193A / ContextCon Prototype
 
-An original web-programming prototype for **ContextCon: Remember Everything**, developed for CSC 193A (Web Programming).
+A web application for **ContextCon: Remember Everything**, developed for CSC 193A
+(Web Programming). It can save and retrieve memories either locally in the browser,
+or through a separate Meko Cloud demonstration section.
 
-## What works
+## Local browser features
 
-- Add a memory with a title, detailed text, category, and tags.
-- Pin important memories.
-- Edit and delete memories.
-- Search/filter the saved-memory library.
-- Ask a natural-language question and receive ranked matching memories with their original text.
-- Preserve memories between browser sessions using `localStorage`.
-- Export memories to JSON and import them later.
-- Load three example memories to demonstrate the app.
-- Responsive layout suitable for desktop and mobile.
+- Create, edit, delete, categorize, tag, and pin memories.
+- Filter your library and retrieve notes with transparent keyword ranking.
+- Keep memories between browser sessions in `localStorage`.
+- Import and export JSON backups.
+- Use the responsive HTML/CSS/JavaScript interface.
 
-## What this is (and is not)
+## Meko Cloud features
 
-This **is a functional local memory prototype**. It demonstrates client-side data storage, DOM manipulation, event handling, responsive design, filtering, and a basic transparent retrieval algorithm.
+The separate **04 / CLOUD MEMORY** panel uses the Node.js backend to send memory
+records to Meko's `memory_add` tool and retrieve matches with `memory_search`.
 
-It **is not a generative AI assistant**, **is not connected to the Meko Context Engine**, and **does not meet all ContextCon competition submission requirements yet**. Keyword-based ranking is not semantic search. The README describes a follow-on Meko integration below.
+Cloud memories are **not automatically synchronized** with localStorage.
+The browser never receives the Meko API key; the backend holds it in `.env`.
+Meko memory search is not a generative AI chat response.
 
-## How to run (Windows, macOS, or Linux)
+## Run locally
 
-1. Install Node.js 20 or newer, if needed.
-2. Open this folder in VS Code.
-3. Open a terminal in this folder and run:
+Requires Node.js 24+ and an installed MCP client:
 
-   ```powershell
-   npm start
-   ```
-4. Open **http://localhost:8000** in Chrome, Edge, or Firefox.
-5. Click **Load sample memories**, then type `When is my project due?` in **Ask your memory** and click **Find memories**.
-6. Add a memory of your own. Refresh the page; it should still be present.
-7. To end the server, press `Ctrl + C` in the terminal.
+```powershell
+npm install
+npm start
+```
 
-`npm start` uses only Node's built-in HTTP module; no packages need to be installed and there are no API keys.
+Open http://localhost:8000.
+
+To use the Meko panel, create an ignored `.env` file in this directory:
+
+```dotenv
+MEKO_API_KEY=YOUR_PRIVATE_MEKO_KEY
+MEKO_MCP_URL=https://mcp.mekodata.ai/mcp
+MEKO_DATAPACK_ID=YOUR_DATAPACK_ID
+```
+
+Use `node --env-file-if-exists=.env server.mjs` (the updated `npm start` script
+does this automatically). Without `.env`, the **local library** continues to work.
+
+**Never commit `.env` or paste the key into frontend code, logs, screenshots,
+or GitHub.** This proof-of-concept server binds to `127.0.0.1` and has no
+end-user authentication. Do not expose it publicly without adding authentication
+and authorization.
 
 ## Automated tests
+
+Run:
 
 ```powershell
 npm test
 ```
 
-Tests check text normalization, keyword ranking, tag parsing, record validation, category filtering, and backup import handling.
+The suite contains local memory tests and Meko response-format unit tests.
+It does not contact Meko.
 
-## Suggested screenshot evidence for CSC 193A
+You can also manually verify Meko using your existing
+`scripts/meko-memory-smoke.mjs` helper:
 
-1. HackerEarth registration confirmation for **ContextCon: Remember Everything**.
-2. ContextKeeper dashboard with at least three memories saved.
-3. A successful **Ask your memory** search demonstrating retrieval.
-4. An edited or pinned memory (optional).
+```powershell
+node --env-file=.env .\scripts\meko-memory-smoke.mjs search
+```
 
-Capture screenshots from your own actual browser run. Do not describe Meko, AI generation, or semantic search as implemented unless you actually build and test those features.
+## Evidence for CSC 193A
 
-## Future Meko integration (optional)
+- Registration confirmation for ContextCon: Remember Everything.
+- Local library screenshot showing saved memories.
+- Local keyword-based retrieval screenshot.
+- Meko Cloud screenshot showing an actual saved memory and a search result,
+  once you've tested the new UI against your own account.
+- A short, truthful reflection explaining the technology used and what you built.
 
-Meko is the hackathon's memory/context engine. The official docs explain how to connect an agent to a datapack and use `memory_add` and `context_search`. A genuine Meko-backed version would need to:
+## Source files
 
-1. Create or select a Meko datapack.
-2. Install/connect the Meko client using the official docs: https://docs.mekodata.ai/quick-start/ .
-3. Add memory to the Meko datapack through its MCP tools or a safely authenticated backend.
-4. Replace the browser's local keyword lookup with Meko retrieval.
-5. Verify memory recall across different sessions and document actual results.
-
-Do **not** embed API tokens in browser JavaScript. The hosted Meko REST API is not a drop-in replacement for its MCP memory tools; check the official integration guide before writing an adapter.
-
-## Storage/privacy
-
-- Browser data is local to your browser profile, not synchronized across devices.
-- The **Delete all memories** option removes the saved list from localStorage.
-- Avoid entering sensitive personal or client data in a demonstration.
-- For a backup, use **Export JSON** and store the file securely.
-
-## Files
-
-- `index.html` — semantic form and interface.
-- `styles.css` — responsive dark theme.
-- `app.js` — browser interactions and localStorage.
-- `memory-core.mjs` — ranking/filtering utilities.
-- `server.mjs` — dependency-free local HTTP server.
-- `tests/memory-core.test.mjs` — unit tests using Node's built-in test runner.
+- `index.html` — page markup and interface.
+- `styles.css` — responsive layout and styling.
+- `app.js` — local UI behavior and Meko UI requests.
+- `memory-core.mjs` — pure local-memory validation and search helpers.
+- `meko-core.mjs` — pure Meko result parsing and cloud memory formatting.
+- `meko-service.mjs` — server-side MCP connection and tool calls.
+- `server.mjs` — local HTTP server and protected server-side API routing.
+- `tests/` — unit tests using Node's built-in test runner.
