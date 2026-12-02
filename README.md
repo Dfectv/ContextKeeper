@@ -1,6 +1,6 @@
 # ContextKeeper — CSC 193A / ContextCon Prototype
 
-An original web-programming prototype for **ContextCon: Remember Everything**, developed for CSC 193A (Web Programming).
+An original web-programming prototype for **ContextCon: Remember Everything**, developed as a final project for CSC 193A (Web Programming).
 
 ## What works
 
