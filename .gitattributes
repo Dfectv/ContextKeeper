@@ -1,4 +1,5 @@
 # Consistent LF line endings for project source files
+.gitattributes text eol=lf
 *.js    text eol=lf
 *.mjs   text eol=lf
 *.html  text eol=lf
