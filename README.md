@@ -1,8 +1,6 @@
 # ContextKeeper — CSC 193A / ContextCon Prototype
 
-A web application for **ContextCon: Remember Everything**, developed for CSC 193A
-(Web Programming). It can save and retrieve memories either locally in the browser,
-or through a separate Meko Cloud demonstration section.
+An original web application for **ContextCon: Remember Everything**, developed as a final project for CSC 193A (Web Programming). It can save and retrieve memories either locally in the browser or through a separate Meko Cloud demonstration section.
 
 ## Local browser features
 
