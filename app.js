@@ -76,9 +76,10 @@ function render() {
     const empty = node("div", "empty-list");
     empty.append(
       node("div", "empty-symbol", "✧"),
-      node("strong", "Nothing here yet"),
+      node("strong", "", "Nothing here yet"),
       node(
         "p",
+        "",
         memories.length
           ? "Try a different search or category."
           : "Save your first memory or load examples above."
@@ -193,8 +194,8 @@ $("recallForm").addEventListener("submit", event => {
     const empty = node("div", "empty-recall");
     empty.append(
       node("span", "empty-symbol", "⌁"),
-      node("strong", "No matching memories yet."),
-      node("p", "Try different keywords, or save a note about this topic.")
+      node("strong", "", "No matching memories yet."),
+      node("p", "", "Try different keywords, or save a note about this topic.")
     );
     results.append(empty);
     return;

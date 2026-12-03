@@ -95,8 +95,8 @@ export async function searchMekoMemories(query) {
 
   const response = await callMekoTool("memory_search", {
     query: query.trim().slice(0, 180),
-    limit: 5
+    limit: 10
   });
 
-  return normalizeMekoMatches(response);
+  return normalizeMekoMatches(response, query);
 }

@@ -1,7 +1,8 @@
 /**
- * Meko response parsing and text formatting.
- * Pure functions are kept separate from the network connection for testing.
+ * Pure Meko response parsing, cloud memory formatting, and search reranking.
+ * Meko's original similarity scores are preserved for display.
  */
+import { words } from "./memory-core.mjs";
 
 export function formatMekoMemory({ title, content }) {
   const safeTitle = typeof title === "string" ? title.trim().slice(0, 80) : "";
@@ -30,7 +31,7 @@ export function unwrapMekoResponse(response) {
       .join("\n");
   }
 
-  // Meko may wrap JSON inside a "result" string one or more levels deep.
+  // Meko can wrap JSON inside a 'result' string several levels deep.
   for (let i = 0; i < 4; i++) {
     if (typeof value === "string") {
       try {
@@ -56,18 +57,46 @@ export function unwrapMekoResponse(response) {
   return value;
 }
 
-export function normalizeMekoMatches(response) {
+/**
+ * Prefer matches containing more of the question's actual keywords.
+ * Use Meko's relevance score to order ties, including purely semantic matches.
+ * Never replace or modify Meko's original score.
+ */
+export function normalizeMekoMatches(response, query = "") {
   const data = unwrapMekoResponse(response);
+
   if (!Array.isArray(data.results)) {
     throw new Error("Meko did not return a results array.");
   }
 
+  const queryWords = words(query);
+
   return data.results
     .filter(item => item && typeof item.memory === "string")
+    .map((item, index) => {
+      const memoryWords = new Set(words(item.memory));
+      const matchedTerms = queryWords.filter(word => memoryWords.has(word));
+
+      return {
+        id: String(item.id || ""),
+        text: item.memory,
+        score: typeof item.score === "number" ? item.score : null,
+        matchedTerms,
+        originalIndex: index
+      };
+    })
+    .sort((a, b) => {
+      const lexicalDifference = b.matchedTerms.length - a.matchedTerms.length;
+      if (lexicalDifference) return lexicalDifference;
+
+      // When no keywords distinguish records, keep Meko's semantic ordering.
+      const scoreDifference = (b.score ?? -1) - (a.score ?? -1);
+      if (scoreDifference) {
+        return scoreDifference;
+      }
+
+      return a.originalIndex - b.originalIndex;
+    })
     .slice(0, 5)
-    .map(item => ({
-      id: String(item.id || ""),
-      text: item.memory,
-      score: typeof item.score === "number" ? item.score : null
-    }));
+    .map(({ originalIndex, ...item }) => item);
 }
