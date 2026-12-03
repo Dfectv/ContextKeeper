@@ -12,6 +12,8 @@ const $ = id => document.getElementById(id);
 let memories = [];
 let editingId = null;
 let toastTimer;
+let mekoConnected = false;
+let saveInProgress = false;
 function notify(message) {
   const el = $("toast");
   el.textContent = message;
@@ -35,11 +37,13 @@ function load() {
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+    render();
+    return true;
+  } catch {
+    notify("Browser storage is unavailable or full. Export your memories to keep a copy.");
+    render();
+    return false;
   }
-  catch {
-    notify("Storage is unavailable or full. Export your memories to keep a copy.");
-  }
-  render();
 }
 function node(tag, cls, text) {
   const el = document.createElement(tag);
@@ -71,15 +75,14 @@ function render() {
   $("categoryCount").textContent = new Set(memories.map(x => x.category)).size;
   const list = $("memoryList");
   list.replaceChildren();
-  const visible = filterMemories(memories, $("filterQuery").value, $("filterCategory").value);
+  const visible = filterMemories(memories, "", $("filterCategory").value);
   if (!visible.length) {
     const empty = node("div", "empty-list");
     empty.append(
       node("div", "empty-symbol", "✧"),
-      node("strong", "", "Nothing here yet"),
+      node("strong", "Nothing here yet"),
       node(
         "p",
-        "",
         memories.length
           ? "Try a different search or category."
           : "Save your first memory or load examples above."
@@ -118,12 +121,27 @@ function render() {
     list.append(card);
   });
 }
+// A clear action is helpful only for an unsaved draft. A change to any
+// editor field (including category, pin, or cloud setting) counts as a draft.
+function updateClearFormButton() {
+  const hasDraft = $("memoryTitle").value !== "" ||
+    $("memoryContent").value !== "" ||
+    $("memoryTags").value !== "" ||
+    $("memoryCategory").selectedIndex !== 0 ||
+    $("memoryPinned").checked ||
+    $("saveToMeko").checked;
+  $("clearFormButton").hidden = editingId !== null || !hasDraft;
+  $("clearFormButton").disabled = saveInProgress;
+}
 function resetEditor() {
   $("memoryForm").reset();
   editingId = null;
   $("saveButton").textContent = "Save memory →";
   $("cancelButton").hidden = true;
   $("editor-title").textContent = "Remember something";
+  $("saveToMeko").disabled = !mekoConnected;
+  $("cloudHelp").textContent = "Cloud storage is separate: editing or deleting a local note will not change its cloud copy.";
+  updateClearFormButton();
 }
 function beginEdit(id) {
   const m = memories.find(x => x.id === id);
@@ -138,6 +156,10 @@ function beginEdit(id) {
   $("saveButton").textContent = "Update memory →";
   $("cancelButton").hidden = false;
   $("editor-title").textContent = "Edit memory";
+  $("saveToMeko").checked = false;
+  $("saveToMeko").disabled = true;
+  $("cloudHelp").textContent = "Edits affect this browser only. To avoid duplicate cloud memories, cloud saving is unavailable while editing.";
+  updateClearFormButton();
   $("editor").scrollIntoView({ behavior: "smooth" });
   $("memoryTitle").focus({ preventScroll: true });
 }
@@ -151,8 +173,10 @@ function removeMemory(id) {
   persist();
   notify("Memory deleted.");
 }
-$("memoryForm").addEventListener("submit", event => {
+$("memoryForm").addEventListener("submit", async event => {
   event.preventDefault();
+  if (saveInProgress) return;
+
   const title = $("memoryTitle").value.trim();
   const content = $("memoryContent").value.trim();
   if (!title || !content) {
@@ -163,64 +187,121 @@ $("memoryForm").addEventListener("submit", event => {
     notify("Memory limit reached. Export or delete some memories.");
     return;
   }
+
+  const cloudRequested = !editingId && $("saveToMeko").checked;
   const now = new Date().toISOString();
   const previous = memories.find(x => x.id === editingId);
   const m = validateMemory({
     id: editingId || crypto.randomUUID(), title, content,
     category: $("memoryCategory").value, tags: tagsFromText($("memoryTags").value),
-    pinned: $("memoryPinned").checked, createdAt: previous?.createdAt || now, updatedAt: now
+    pinned: $("memoryPinned").checked,
+    createdAt: previous?.createdAt || now, updatedAt: now
   });
-  if (!m)
-    return;
-  if (editingId)
-    memories = memories.map(x => x.id === editingId ? m : x);
-  else
-    memories.unshift(m);
+  if (!m) return;
+
+  const oldMemories = memories;
   const updated = Boolean(editingId);
+  memories = updated
+    ? memories.map(x => x.id === editingId ? m : x)
+    : [m, ...memories];
+
+  saveInProgress = true;
+  $("saveButton").disabled = true;
+  updateClearFormButton();
+  if (!persist()) {
+    memories = oldMemories;
+    render();
+    $("saveButton").disabled = false;
+    saveInProgress = false;
+    updateClearFormButton();
+    return;
+  }
+
+  // A browser save succeeds independently of the online copy.
+  // Never retry cloud writes automatically, since a timeout can occur after a save.
+  let message = updated ? "Memory updated in this browser." : "Memory saved in this browser.";
+  if (cloudRequested) {
+    try {
+      if (!mekoConnected) throw new Error("Meko is not connected.");
+      await mekoRequest("/api/meko/memories", { title, content });
+      message = "Memory saved in this browser and Meko Cloud.";
+    } catch (error) {
+      message = `Saved in this browser, but cloud save was not confirmed: ${error.message}`;
+    }
+  }
+
   resetEditor();
-  persist();
-  notify(updated ? "Memory updated." : "Memory saved to this browser.");
+  $("saveButton").disabled = false;
+  saveInProgress = false;
+  updateClearFormButton();
+  notify(message);
 });
 $("cancelButton").addEventListener("click", resetEditor);
-$("filterQuery").addEventListener("input", render);
+$("clearFormButton").addEventListener("click", () => {
+  if (editingId !== null || saveInProgress) return;
+  resetEditor();
+  $("memoryTitle").focus();
+});
+$("memoryForm").addEventListener("input", updateClearFormButton);
+$("memoryForm").addEventListener("change", updateClearFormButton);
 $("filterCategory").addEventListener("change", render);
-$("recallForm").addEventListener("submit", event => {
+$("recallForm").addEventListener("submit", async event => {
   event.preventDefault();
   const query = $("recallQuery").value.trim();
+  if (!query) return;
   const results = $("recallResults");
-  results.replaceChildren();
-  const ranked = rankMemories(memories, query, 3);
-  if (!ranked.length) {
-    const empty = node("div", "empty-recall");
-    empty.append(
-      node("span", "empty-symbol", "⌁"),
-      node("strong", "", "No matching memories yet."),
-      node("p", "", "Try different keywords, or save a note about this topic.")
-    );
-    results.append(empty);
-    return;
+  const submit = $("recallForm").querySelector('button[type="submit"]');
+  const local = rankMemories(memories, query, 3);
+  results.textContent = "Searching your memories...";
+  submit.disabled = true;
+
+  let cloud = [];
+  let cloudError = null;
+  if (mekoConnected) {
+    try {
+      const data = await mekoRequest("/api/meko/search", { query });
+      cloud = Array.isArray(data.matches) ? data.matches : [];
+    } catch (error) {
+      cloudError = error.message;
+    }
   }
-  const countLabel = ranked.length === 1 ? "memory" : "memories";
-  const label = node(
-    "div",
-    "recall-label",
-    `${ranked.length} relevant ${countLabel} found`
-  );
-  results.append(label);
-  for (const { memory, matched } of ranked) {
+
+  results.replaceChildren();
+  const known = new Set();
+  for (const { memory, matched } of local) {
     const card = node("div", "recall-result");
     const top = node("div", "recall-result-top");
-    top.append(
-      node("strong", "", memory.title),
-      node("span", "category-pill", memory.category)
-    );
-    card.append(
-      top,
-      node("p", "", memory.content),
-      node("small", "", `Matched: ${matched.join(", ")} · Saved ${fmtDate(memory.createdAt)}`)
-    );
+    top.append(node("strong", "", memory.title), node("span", "category-pill", "This browser"));
+    card.append(top, node("p", "", memory.content),
+      node("small", "", `Matched: ${matched.join(", ")} · Saved ${fmtDate(memory.createdAt)}`));
     results.append(card);
+    known.add(`${memory.title.trim().toLowerCase()}\n${memory.content.trim().toLowerCase()}`);
   }
+
+  for (const match of cloud) {
+    if (typeof match.text !== "string") continue;
+    const text = match.text.trim();
+    if (!text) continue;
+    const format = /^Title:\s*(.*?)\s*\nMemory:\s*([\s\S]*)$/i.exec(text);
+    const title = format?.[1]?.trim();
+    const content = format?.[2]?.trim();
+    if (title && content && known.has(`${title.toLowerCase()}\n${content.toLowerCase()}`)) continue;
+    const card = node("div", "recall-result");
+    const top = node("div", "recall-result-top");
+    top.append(node("strong", "", title || "Cloud memory"), node("span", "category-pill", "Meko Cloud"));
+    card.append(top, node("p", "", content || text));
+    results.append(card);
+    if (title && content) known.add(`${title.toLowerCase()}\n${content.toLowerCase()}`);
+  }
+
+  if (!results.children.length) {
+    const empty = node("div", "empty-recall");
+    empty.append(node("strong", "", "No matching memories yet."),
+      node("p", "", "Try different keywords, or save a note about this topic."));
+    results.append(empty);
+  }
+  if (cloudError) results.append(node("p", "cloud-search-warning", `Local results are shown. Meko Cloud search failed: ${cloudError}`));
+  submit.disabled = false;
 });
 $("seedButton").addEventListener("click", () => {
   if (memories.length > MAX_MEMORIES - 3) {
@@ -251,7 +332,7 @@ $("seedButton").addEventListener("click", () => {
       title: "Memory project decision",
       content:
         "The first version will use localStorage for persistence and " +
-        "transparent keyword-based recall. Meko integration is a future extension.",
+        "keyword-based recall, with optional Meko Cloud storage and search.",
       category: "Decision",
       tags: ["contextcon", "architecture"],
       pinned: false
@@ -334,100 +415,34 @@ $("clearButton").addEventListener("click", () => {
 load();
 
 
-// Meko Cloud is intentionally separate from the browser's localStorage.
-// The Node.js backend makes MCP requests so the API key never reaches Chrome.
+// Meko API requests always go through the Node.js backend; the secret key
+// is never sent to this browser.
 async function mekoRequest(route, payload) {
   const response = await fetch(route, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
-
   const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Meko request failed.");
-  }
-
+  if (!response.ok) throw new Error(data.error || "Meko request failed.");
   return data;
 }
 
 async function checkMekoStatus() {
   const status = $("mekoStatus");
-
   try {
     const response = await fetch("/api/meko/status");
     const data = await response.json();
-
-    status.textContent = data.configured
-      ? "Meko configured"
-      : "Meko not configured";
-
-    status.classList.toggle("is-connected", data.configured);
+    mekoConnected = Boolean(response.ok && data.configured);
   } catch {
-    status.textContent = "Meko unavailable";
+    mekoConnected = false;
   }
+  status.textContent = mekoConnected
+    ? "Meko connected — optional cloud saving available"
+    : "Meko unavailable — saving to this browser only";
+  status.classList.toggle("is-connected", mekoConnected);
+  if (!mekoConnected) $("saveToMeko").checked = false;
+  $("saveToMeko").disabled = !mekoConnected || Boolean(editingId);
 }
-
-$("mekoSaveForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("mekoSaveButton");
-  button.disabled = true;
-
-  try {
-    await mekoRequest("/api/meko/memories", {
-      title: $("mekoTitle").value,
-      content: $("mekoContent").value
-    });
-
-    $("mekoSaveForm").reset();
-    notify("Memory saved to Meko Cloud.");
-  } catch (error) {
-    notify(error.message);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-$("mekoSearchForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("mekoSearchButton");
-  const container = $("mekoResults");
-
-  button.disabled = true;
-  container.textContent = "Searching Meko...";
-
-  try {
-    const data = await mekoRequest("/api/meko/search", {
-      query: $("mekoQuery").value
-    });
-
-    container.replaceChildren();
-
-    if (!data.matches.length) {
-      container.textContent = "No matching memories found in Meko.";
-      return;
-    }
-
-    for (const item of data.matches) {
-      const card = node("article", "meko-match");
-      card.append(node("p", "", item.text));
-
-      if (typeof item.score === "number") {
-        card.append(
-          node("small", "", `Meko relevance score: ${item.score.toFixed(3)}`)
-        );
-      }
-
-      container.append(card);
-    }
-  } catch (error) {
-    container.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
 
 checkMekoStatus();

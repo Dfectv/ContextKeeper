@@ -52,7 +52,7 @@
                 type="button"
                 id="seedButton"
               >
-                Load sample memories
+                Load saved memories
               </button>
             </div>
           </div>
@@ -163,6 +163,17 @@
                 <span>Pin this memory for easy access</span>
               </label>
 
+              <div class="cloud-option">
+                <label class="cloud-option-label" for="saveToMeko">
+                  <span class="cloud-option-copy">
+                    <strong>Also save to Meko Cloud</strong>
+                    <small>Optional online copy. Browser storage is always used.</small>
+                  </span>
+                  <input id="saveToMeko" type="checkbox" role="switch" aria-describedby="cloudHelp" />
+                </label>
+                <p class="cloud-help" id="cloudHelp">Cloud storage is separate: editing or deleting a local note will not change its cloud copy.</p>
+                <span class="meko-status" id="mekoStatus">Checking Meko connection...</span>
+              </div>
               <div class="form-actions">
                 <button
                   class="button button-primary"
@@ -170,6 +181,14 @@
                   id="saveButton"
                 >
                   Save memory <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  class="button button-subtle"
+                  id="clearFormButton"
+                  type="button"
+                  hidden
+                >
+                  Clear form
                 </button>
                 <button
                   class="button button-subtle"
@@ -196,8 +215,7 @@
             </div>
 
             <p class="panel-intro">
-              Describe what you want to find in natural language. We'll
-              rank saved notes by matching terms.
+              Search your saved notes in one place. When connected, Meko Cloud is included automatically.
             </p>
 
             <form id="recallForm" class="recall-form">
@@ -229,9 +247,7 @@
 
             <div class="note">
               <span aria-hidden="true">ⓘ</span>
-              Local search uses keyword matching rather than a generative AI model.
-              For cloud-based memory retrieval, use the Meko Context Engine
-              section below.
+              Local notes use keyword matching; Meko Cloud searches may also find related ideas. Results show where each memory was found.
             </div>
           </section>
         </div>
@@ -271,15 +287,6 @@
           </div>
 
           <div class="filter-row">
-            <label class="visually-hidden" for="filterQuery">
-              Search saved memories
-            </label>
-            <input
-              id="filterQuery"
-              type="search"
-              placeholder="Search your library..."
-            />
-
             <label class="visually-hidden" for="filterCategory">
               Filter by category
             </label>
@@ -299,88 +306,13 @@
           ></div>
 
           <div class="library-footer">
-            <span>Saved only in this browser on this device.</span>
+            <span>Your library is stored in this browser. Cloud copies are managed separately.</span>
             <button type="button" id="clearButton" class="text-danger">
               Delete all memories
             </button>
           </div>
         </section>
 
-        <section
-          class="panel meko-panel"
-          aria-labelledby="meko-title"
-          id="meko"
-        >
-          <div class="panel-heading">
-            <div>
-              <span class="section-kicker">04 / CLOUD MEMORY</span>
-              <h2 id="meko-title">Meko Context Engine</h2>
-            </div>
-            <span class="meko-status" id="mekoStatus">
-              Checking Meko connection...
-            </span>
-          </div>
-
-          <p class="panel-intro">
-            Save and recall memories using Meko's cloud-based memory tools.
-            Cloud memories are separate from the local library above.
-          </p>
-
-          <div class="meko-workspace">
-            <form id="mekoSaveForm" class="meko-form">
-              <h3>Save to Meko</h3>
-              <label for="mekoTitle">Title</label>
-              <input
-                id="mekoTitle"
-                type="text"
-                maxlength="80"
-                required
-                placeholder="e.g., Web project theme"
-              />
-              <label for="mekoContent">Memory</label>
-              <textarea
-                id="mekoContent"
-                rows="4"
-                maxlength="2000"
-                required
-                placeholder="Information to remember across sessions..."
-              ></textarea>
-              <button
-                id="mekoSaveButton"
-                type="submit"
-                class="button button-primary"
-              >
-                Save to Meko →
-              </button>
-            </form>
-
-            <form id="mekoSearchForm" class="meko-form">
-              <h3>Search Meko memories</h3>
-              <label for="mekoQuery">Your question</label>
-              <input
-                id="mekoQuery"
-                type="search"
-                maxlength="180"
-                required
-                placeholder="What colors does ContextKeeper use?"
-              />
-              <button
-                id="mekoSearchButton"
-                type="submit"
-                class="button button-primary"
-              >
-                Search Meko →
-              </button>
-              <div
-                id="mekoResults"
-                class="meko-results"
-                aria-live="polite"
-              >
-                Meko search results will appear here.
-              </div>
-            </form>
-          </div>
-        </section>
       </main>
 
       <footer class="site-footer">

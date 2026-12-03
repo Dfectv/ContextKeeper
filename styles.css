@@ -184,6 +184,11 @@ select:focus-visible {
   transform: translateY(-1px);
 }
 
+/* Respect the HTML hidden attribute on styled buttons. */
+.button[hidden] {
+  display: none;
+}
+
 .button-primary {
   background: var(--mint);
   color: #082e2e;
@@ -822,101 +827,67 @@ textarea {
   }
 }
 
-/* Meko cloud features are separate from the browser's local memory library. */
-.meko-panel {
-  margin-top: 24px;
-}
-
-.meko-panel .panel-intro {
-  max-width: 790px;
-}
-
-.meko-status {
-  color: var(--muted);
+/* A single save form with an optional cloud-copy switch. */
+.cloud-option {
+  margin: 20px 0;
   border: 1px solid var(--line);
-  background: #102137;
-  padding: 8px 12px;
-  border-radius: 40px;
-  font-size: 12px;
-}
-
-.meko-status.is-connected {
-  color: var(--mint);
-}
-
-.meko-workspace {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.meko-form {
-  border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: 14px;
   background: #112034;
-  padding: 22px;
+  padding: 17px 18px;
 }
-
-.meko-form h3 {
-  margin: 0 0 22px;
-  font: 800 18px Manrope, system-ui, sans-serif;
+.cloud-option-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
 }
-
-.meko-form input,
-.meko-form textarea {
-  margin-bottom: 16px;
+.cloud-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
-
-.meko-form button:disabled {
-  opacity: 0.55;
-  cursor: wait;
+.cloud-option-copy strong { color: var(--white); }
+.cloud-option-copy small,
+.cloud-help { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.cloud-help { margin: 12px 0 10px; }
+#saveToMeko {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 48px;
+  height: 27px;
+  border: 1px solid #698098;
+  background: #33455a;
+  border-radius: 30px;
+  flex: 0 0 48px;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  transition: background 150ms;
 }
-
-.meko-results {
-  margin-top: 20px;
-  border: 1px dashed #3d546b;
-  border-radius: 12px;
-  min-height: 100px;
-  padding: 16px;
+#saveToMeko::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 150ms;
+}
+#saveToMeko:checked { background: var(--mint-dark); border-color: var(--mint); }
+#saveToMeko:checked::after { transform: translateX(21px); }
+#saveToMeko:disabled { opacity: .5; cursor: not-allowed; }
+.meko-status {
+  display: inline-block;
+  font-size: 12px;
   color: var(--muted);
+}
+.meko-status.is-connected { color: var(--mint); }
+.cloud-search-warning {
+  color: var(--danger);
   font-size: 13px;
+  margin-top: 14px;
 }
-
-.meko-match {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-
-.meko-match:first-child {
-  padding-top: 0;
-}
-
-.meko-match:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.meko-match p {
-  color: #d4e4ef;
-  white-space: pre-wrap;
-  line-height: 1.65;
-  margin: 0 0 8px;
-}
-
-.meko-match small {
-  color: var(--muted);
-}
-
-@media (max-width: 930px) {
-  .meko-workspace {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 650px) {
-  .meko-panel .panel-heading {
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-}
+button:disabled { opacity: .6; cursor: wait; }
