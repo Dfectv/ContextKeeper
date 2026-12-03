@@ -1,5 +1,5 @@
 /**
- * ContextKeeper: automated silent demonstration (version 4, visible cursor).
+ * ContextKeeper: automated silent demonstration (version 5, unified interface).
  *
  * Run `npm run demo:video` with `npm start` running on localhost:8000.
  * Only the isolated Playwright browser's localStorage is modified.
@@ -19,8 +19,8 @@ const PROJECT_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUTPUT_DIR = path.join(PROJECT_ROOT, "demo-output");
 const BASE_URL = process.env.DEMO_URL || "http://localhost:8000";
 const CLOUD_MODE = process.env.DEMO_CLOUD_MODE || "once";
-const OUTPUT_NAME = "ContextKeeper_Demo_v4";
-const CLOUD_MARKER_PATH = path.join(OUTPUT_DIR, ".atlas-317-cloud-saved.json");
+const OUTPUT_NAME = "ContextKeeper_Demo_v5";
+const CLOUD_MARKER_PATH = path.join(OUTPUT_DIR, ".comet-826-cloud-saved.json");
 
 const VIDEO_SIZE = { width: 1440, height: 900 };
 const INTRO_MS = 5400;
@@ -33,11 +33,11 @@ const LOCAL_TITLE = "Demo - Project checkpoint";
 const LOCAL_CONTENT =
   "The ContextKeeper demonstration uses a copper telescope named Polaris.";
 
-const CLOUD_TITLE = "ContextKeeper Video Demo - Atlas 317";
+const CLOUD_TITLE = "ContextKeeper Unified Demo - Comet 826";
 const CLOUD_CONTENT =
-  "For this ContextKeeper video demo, the bright orange rocket is named Atlas 317.";
-const CLOUD_QUESTION = "What is the name of the bright orange rocket?";
-const CLOUD_MARKER = "Atlas 317";
+  "For this unified ContextKeeper demonstration, the silver bicycle is named Comet 826.";
+const CLOUD_QUESTION = "What is the name of the silver bicycle?";
+const CLOUD_MARKER = "Comet 826";
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -241,7 +241,7 @@ async function typeInto(page, selector, text, delay = 18) {
  */
 async function findExistingCloudRecord(page) {
   const response = await page.request.post(`${BASE_URL}/api/meko/search`, {
-    data: { query: `${CLOUD_MARKER} bright orange rocket video demo` },
+    data: { query: `${CLOUD_MARKER} silver bicycle unified demo` },
     timeout: 40000
   });
 
@@ -297,7 +297,7 @@ async function record() {
     await showCaption(
       page,
       "CONTEXTKEEPER",
-      "A silent tour of browser-based memories and the Meko Context Engine.",
+      "One editor, one search, and optional Meko Cloud memory.",
       INTRO_MS
     );
     await clearCaption(page);
@@ -309,7 +309,7 @@ async function record() {
     await showCaption(
       page,
       "01 / BROWSER MEMORY",
-      "Save facts, decisions, and preferences directly in localStorage."
+      "Start with three example notes stored in this browser."
     );
     await clearCaption(page);
     await clickWithDemoCursor(page, "#seedButton");
@@ -324,7 +324,7 @@ async function record() {
     await showCaption(
       page,
       "02 / CREATE A MEMORY",
-      "A title, content, category, tags, and a pin can organize each record."
+      "One simple form captures an organized note; cloud backup is optional."
     );
     await clearCaption(page);
     await typeInto(page, "#memoryTitle", LOCAL_TITLE, 23);
@@ -347,7 +347,7 @@ async function record() {
     await showCaption(
       page,
       "03 / FIND INFORMATION",
-      "Keyword-based recall finds the saved note without a generative AI model."
+      "Find saved notes using the unified memory search."
     );
     await clearCaption(page);
     await typeInto(
@@ -368,7 +368,7 @@ async function record() {
     await showCaption(
       page,
       "04 / PERSISTENT STORAGE",
-      "The browser reloads, but local memories remain saved."
+      "Local notes remain available after a page refresh."
     );
     await clearCaption(page);
     await page.reload({ waitUntil: "networkidle" });
@@ -381,29 +381,26 @@ async function record() {
     await pause(RESULT_MS);
 
     console.log("Checking the Meko cloud demonstration record.");
-    // 05: Demonstrate one REAL cloud write; skip it on later runs.
-    await focusSection(page, "#meko");
+    // 05: The SAME editor optionally stores a separate cloud copy.
+    await focusSection(page, "#editor");
     await page.waitForFunction(() => {
-      const text = document.querySelector("#mekoStatus")?.textContent || "";
-      return text === "Meko configured" ||
-        text === "Meko not configured" || text === "Meko unavailable";
+      const status = document.querySelector("#mekoStatus")?.textContent || "";
+      return status.includes("Meko connected") || status.includes("Meko unavailable");
     });
     const status = await page.locator("#mekoStatus").innerText();
-    if (status.trim() !== "Meko configured") {
+    if (!status.includes("Meko connected")) {
       throw new Error("Meko is unavailable. Check .env and restart npm start.");
     }
 
     await showCaption(
       page,
-      "05 / MEKO CLOUD STORAGE",
-      "The Node.js backend saves cloud memories through the Meko MCP connection."
+      "05 / OPTIONAL CLOUD COPY",
+      "The same memory form can save in this browser and Meko Cloud."
     );
     await clearCaption(page);
 
+    // Check remote storage before deciding to create anything.
     const recordAlreadySaved = await findExistingCloudRecord(page);
-
-    // Remember a successful write locally so a later search miss cannot
-    // accidentally cause a second cloud write on this computer.
     let earlierCloudWrite = false;
     try {
       const previous = JSON.parse(await readFile(CLOUD_MARKER_PATH, "utf8"));
@@ -416,31 +413,34 @@ async function record() {
 
     if (earlierCloudWrite && !recordAlreadySaved) {
       throw new Error(
-        "Atlas 317 was saved previously, but Meko did not return it. " +
-        "Refusing a duplicate write. Verify the datapack and try again."
+        "Comet 826 was saved previously, but Meko did not return it. " +
+        "Refusing a possible duplicate write. Verify cloud storage manually."
       );
     }
 
     if (CLOUD_MODE === "read-only" && !recordAlreadySaved) {
       throw new Error(
-        "No Atlas 317 cloud demo memory exists. " +
-        "Use the default 'once' mode for the initial cloud save."
+        "No Comet 826 cloud demo memory exists. " +
+        "Use 'once' mode for the initial cloud save."
       );
     }
 
-    // Fill the cloud form for the recording even when the existing Atlas 317
-    // memory means we will NOT submit it. Viewers can read the stored record.
-    await focusSection(page, "#mekoSaveForm");
-    await typeInto(page, "#mekoTitle", CLOUD_TITLE, 18);
-    await typeInto(page, "#mekoContent", CLOUD_CONTENT, 14);
-    await focusSection(page, "#mekoSaveForm");
+    await typeInto(page, "#memoryTitle", CLOUD_TITLE, 18);
+    await typeInto(page, "#memoryContent", CLOUD_CONTENT, 14);
+    await chooseWithDemoCursor(page, "#memoryCategory", "Fact");
+    await typeInto(page, "#memoryTags", "demo, meko, cloud", 28);
+    await clickWithDemoCursor(page, "#saveToMeko");
+    if (!await page.locator("#saveToMeko").isChecked()) {
+      throw new Error("Cloud toggle could not be enabled.");
+    }
+    await focusSection(page, "#editor");
     await pause(FORM_REVIEW_MS);
 
     if (!recordAlreadySaved && CLOUD_MODE === "once") {
-      await clickWithDemoCursor(page, "#mekoSaveButton");
+      await clickWithDemoCursor(page, "#saveButton");
       await page.waitForFunction(
         () => document.querySelector("#toast")?.textContent ===
-          "Memory saved to Meko Cloud.",
+          "Memory saved in this browser and Meko Cloud.",
         undefined,
         { timeout: 45000 }
       );
@@ -451,65 +451,93 @@ async function record() {
       );
       await showCaption(
         page,
-        "MEMORY SAVED TO MEKO",
-        "The sample rocket memory has been stored in the cloud.",
-        3800
+        "MEMORY SAVED IN BOTH PLACES",
+        "One click stored the bicycle note in the browser and Meko Cloud.",
+        4200
       );
       await clearCaption(page);
-      console.log("Created one demonstration cloud memory: Atlas 317.");
+      console.log("Created one cloud demonstration memory: Comet 826.");
     } else {
-      // Deliberately do NOT click Save: the sample is already in Meko Cloud.
+      // Prior cloud record exists. Store ONLY locally for the rest of this
+      // isolated demo; do not click Save with the cloud toggle enabled.
+      await clickWithDemoCursor(page, "#saveToMeko");
+      await clickWithDemoCursor(page, "#saveButton");
+      await page.waitForFunction(
+        () => document.querySelector("#toast")?.textContent ===
+          "Memory saved in this browser.",
+        undefined,
+        { timeout: 20000 }
+      );
       await showCaption(
         page,
-        "CLOUD MEMORY ALREADY SAVED",
-        "Atlas 317 was previously stored in Meko Cloud. " +
-          "We’ll now retrieve it without creating a duplicate.",
-        4600
+        "CLOUD COPY ALREADY EXISTS",
+        "Comet 826 is already in Meko. No duplicate cloud write was made.",
+        4300
       );
       await clearCaption(page);
-      console.log("Existing cloud demonstration memory reused; no write performed.");
+      console.log("Existing cloud demonstration memory reused; no cloud write.");
     }
 
-    // 06: Search the cloud and wait for the real memory before proceeding.
-    await focusSection(page, "#mekoSearchForm");
+    await focusSection(page, "#library");
+    await page.locator("#memoryList .memory-card")
+      .filter({ has: page.getByRole("heading", { name: CLOUD_TITLE }) })
+      .first().waitFor();
+    await pause(RESULT_MS);
+
+    // 06: Remove ONLY the isolated browser copy so cloud retrieval is
+    // clearly labeled Meko Cloud instead of deduplicated with a local hit.
     await showCaption(
       page,
-      "06 / CLOUD RETRIEVAL",
-      "Meko retrieves a previously stored cloud memory through the backend."
+      "06 / INDEPENDENT CLOUD MEMORY",
+      "Remove the browser copy. The online copy remains available."
     );
     await clearCaption(page);
-    await typeInto(page, "#mekoQuery", CLOUD_QUESTION, 23);
+    const cloudLocalCard = page.locator("#memoryList .memory-card")
+      .filter({ has: page.getByRole("heading", { name: CLOUD_TITLE }) })
+      .first();
+    page.once("dialog", async dialog => dialog.accept());
+    await clickWithDemoCursor(page, "#memoryList .memory-card:has(h3:text-is('" + CLOUD_TITLE + "')) .delete-action");
+    await cloudLocalCard.waitFor({ state: "detached" });
+    await pause(1200);
+
+    // 07: Search the single unified search form and verify actual cloud result.
+    await focusSection(page, "#recallForm");
+    await showCaption(
+      page,
+      "07 / FIND IN MEKO CLOUD",
+      "The unified search also retrieves memories saved online."
+    );
+    await clearCaption(page);
+    await typeInto(page, "#recallQuery", CLOUD_QUESTION, 23);
 
     let found = false;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      await clickWithDemoCursor(page, "#mekoSearchButton");
+      await clickWithDemoCursor(page, '#recallForm button[type="submit"]');
       await page.waitForFunction(
-        () => !document.querySelector("#mekoSearchButton")?.disabled,
+        () => !document.querySelector('#recallForm button[type="submit"]')?.disabled,
         undefined,
-        { timeout: 40000 }
+        { timeout: 45000 }
       );
-
-      const results = await page.locator("#mekoResults").innerText();
-      if (results.includes(CLOUD_MARKER)) {
-        found = true;
-        break;
-      }
+      found = await page.locator("#recallResults .recall-result")
+        .filter({ hasText: CLOUD_MARKER })
+        .filter({ hasText: "Meko Cloud" })
+        .count() > 0;
+      if (found) break;
       if (attempt < 3) await pause(2600);
     }
-
     if (!found) {
       throw new Error(
-        "Atlas 317 was not returned by Meko. The demo was not marked successful."
+        "Comet 826 was not returned as Meko Cloud. Demo was not marked successful."
       );
     }
 
-    await focusSection(page, "#mekoResults");
+    await focusSection(page, "#recallResults");
     await pause(RESULT_MS);
     await showCaption(
       page,
       "CLOUD RETRIEVAL VERIFIED",
-      "Atlas 317 was returned from Meko Cloud; the displayed result is real.",
-      4800
+      "Comet 826 was retrieved from Meko after removing the browser copy.",
+      4700
     );
     await clearCaption(page);
     await pause(950);
