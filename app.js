@@ -304,10 +304,6 @@ $("recallForm").addEventListener("submit", async event => {
   submit.disabled = false;
 });
 $("seedButton").addEventListener("click", () => {
-  if (memories.length > MAX_MEMORIES - 3) {
-    notify("Not enough room for sample memories.");
-    return;
-  }
   const samples = [
     {
       title: "CSC 193A final project",
@@ -338,20 +334,45 @@ $("seedButton").addEventListener("click", () => {
       pinned: false
     }
   ];
+
+  // Existing sample titles are never added a second time.
+  // Keep existing records unchanged, including user edits.
+  const existingTitles = new Set(
+    memories.map(memory => memory.title.trim().toLowerCase())
+  );
+
+  const missing = samples.filter(
+    sample => !existingTitles.has(sample.title.toLowerCase())
+  );
+
+  if (missing.length === 0) {
+    notify("Example memories are already loaded.");
+    return;
+  }
+
+  if (memories.length + missing.length > MAX_MEMORIES) {
+    notify("Not enough room for the remaining example memories.");
+    return;
+  }
+
   const now = new Date().toISOString();
-  memories = [
-    ...samples.map(sample =>
-      validateMemory({
-        ...sample,
-        id: crypto.randomUUID(),
-        createdAt: now,
-        updatedAt: now
-      })
-    ),
-    ...memories
-  ];
-  persist();
-  notify("Three sample memories added.");
+
+  const additions = missing.map(sample =>
+    validateMemory({
+      ...sample,
+      id: crypto.randomUUID(),
+      createdAt: now,
+      updatedAt: now
+    })
+  );
+
+  memories = [...additions, ...memories];
+
+  if (persist()) {
+    notify(
+      `${additions.length} example ${additions.length === 1 ? "memory" : "memories"} added.`
+    );
+  }
 });
 $("exportButton").addEventListener("click", () => {
   if (!memories.length) {
