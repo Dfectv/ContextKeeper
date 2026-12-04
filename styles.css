@@ -891,3 +891,47 @@ textarea {
   margin-top: 14px;
 }
 button:disabled { opacity: .6; cursor: wait; }
+
+/* Optional encrypted vault. The hidden attribute must win over layout styles. */
+[hidden] { display: none !important; }
+.vault-panel { margin: 0 0 28px; }
+.vault-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(151, 168, 193, .35);
+  border-radius: 10px;
+  background: rgba(17, 34, 53, .48);
+  color: #d9e7f3;
+  font-size: .92rem;
+  margin: 4px 0 18px;
+}
+.vault-status.is-connected { border-color: rgba(110, 226, 189, .7); }
+.vault-form { display: grid; gap: 14px; }
+.vault-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.vault-fields > div { min-width: 0; }
+.vault-fields input, .vault-action-row input { width: 100%; }
+.vault-action-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.vault-action-row input { flex: 1 1 260px; }
+.vault-backup-confirm { margin: 0; }
+.vault-hint { font-size: .89rem; opacity: .84; line-height: 1.6; }
+.vault-backup-section { display: grid; gap: 10px; margin-top: 12px; justify-items: start; }
+.vault-restore-details { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(149, 171, 196, .25); }
+.vault-restore-details summary { cursor: pointer; font-weight: 650; }
+.vault-restore-details form { padding-top: 18px; }
+@media (max-width: 760px) {
+  .vault-fields { grid-template-columns: 1fr; }
+}
+
+.vault-details { border-top: 1px solid rgba(149, 171, 196, .25); padding-top: 12px; }
+.vault-details > summary { cursor: pointer; font-weight: 650; }
+.vault-detail-body { display: grid; gap: 12px; padding-top: 12px; }

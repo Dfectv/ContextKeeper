@@ -93,6 +93,104 @@
           </div>
         </section>
 
+        <section class="panel vault-panel" id="vault" aria-labelledby="vault-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">OPTIONAL / SECURITY</span>
+              <h2 id="vault-title">Protect your local memories</h2>
+            </div>
+            <span class="panel-icon" aria-hidden="true">♧</span>
+          </div>
+          <p id="vaultStatus" class="vault-status" role="status" aria-live="polite">
+            Checking local vault...
+          </p>
+
+          <details id="vaultDetails" class="vault-details">
+            <summary>Manage encryption and backups</summary>
+            <div class="vault-detail-body">
+          <p class="panel-intro">
+            Encrypt the memories stored in this browser with a personal passphrase.
+            A locked vault hides your local notes until you unlock it.
+            <strong>Meko Cloud copies are separate and are not encrypted by this feature.</strong>
+          </p>
+          <form id="vaultSetupForm" class="vault-form">
+            <p class="vault-hint">
+              Before enabling encryption, use <strong>Export JSON</strong> in Saved Memories
+              and verify your downloaded backup. After encryption, you will need your
+              passphrase to recover the vault. There is no password reset.
+            </p>
+            <div class="vault-fields">
+              <div>
+                <label for="vaultNewPassphrase">Create passphrase (12+ characters)</label>
+                <input id="vaultNewPassphrase" type="password" required minlength="12"
+                  autocomplete="new-password" placeholder="Use a long, unique passphrase" />
+              </div>
+              <div>
+                <label for="vaultConfirmPassphrase">Confirm passphrase</label>
+                <input id="vaultConfirmPassphrase" type="password" required minlength="12"
+                  autocomplete="new-password" placeholder="Repeat your passphrase" />
+              </div>
+            </div>
+            <label class="check-label vault-backup-confirm">
+              <input type="checkbox" id="vaultBackupConfirmed" />
+              <span>I exported and verified a backup of my existing memories (if any).</span>
+            </label>
+            <button class="button button-primary" type="submit" id="vaultSetupButton">
+              Encrypt local library
+            </button>
+          </form>
+
+          <form id="vaultUnlockForm" class="vault-form" hidden>
+            <label for="vaultUnlockPassphrase">Vault passphrase</label>
+            <div class="vault-action-row">
+              <input id="vaultUnlockPassphrase" type="password" required
+                autocomplete="current-password" placeholder="Enter your passphrase to unlock" />
+              <button class="button button-primary" id="vaultUnlockButton" type="submit">
+                Unlock vault
+              </button>
+            </div>
+          </form>
+
+          <div id="vaultActiveControls" class="vault-action-row" hidden>
+            <span>Your local notes are unlocked for this browser session.</span>
+            <button class="button button-outline" id="vaultLockButton" type="button">Lock vault</button>
+          </div>
+
+          <div id="vaultBackupControls" class="vault-backup-section" hidden>
+            <button class="button button-outline button-small" id="vaultBackupButton" type="button">
+              Download encrypted backup
+            </button>
+            <p class="vault-hint">
+              Backups remain encrypted, but cannot be recovered without your passphrase.
+            </p>
+          </div>
+
+          <details class="vault-restore-details">
+            <summary>Restore an encrypted vault backup</summary>
+            <form id="vaultRestoreForm" class="vault-form">
+              <p class="vault-hint">
+                Restoring replaces your current local library. Back up the current library first.
+                The backup must have been made by ContextKeeper's encrypted vault feature.
+              </p>
+              <div class="vault-fields">
+                <div>
+                  <label for="vaultRestoreFile">Encrypted vault backup (.json)</label>
+                  <input id="vaultRestoreFile" type="file" accept="application/json,.json" required />
+                </div>
+                <div>
+                  <label for="vaultRestorePassphrase">Backup's passphrase</label>
+                  <input id="vaultRestorePassphrase" type="password" autocomplete="off" required />
+                </div>
+              </div>
+              <button class="button button-outline" type="submit" id="vaultRestoreButton">
+                Restore encrypted backup
+              </button>
+            </form>
+          </details>
+            </div>
+          </details>
+        </section>
+
         <div class="workspace">
           <section
             class="panel editor-panel"
@@ -171,7 +269,7 @@
                   </span>
                   <input id="saveToMeko" type="checkbox" role="switch" aria-describedby="cloudHelp" />
                 </label>
-                <p class="cloud-help" id="cloudHelp">Cloud storage is separate: editing or deleting a local note will not change its cloud copy.</p>
+                <p class="cloud-help" id="cloudHelp">Meko Cloud copies are separate and are not protected by local vault encryption.</p>
                 <span class="meko-status" id="mekoStatus">Checking Meko connection...</span>
               </div>
               <div class="form-actions">
@@ -306,7 +404,7 @@
           ></div>
 
           <div class="library-footer">
-            <span>Your library is stored in this browser. Cloud copies are managed separately.</span>
+            <span id="libraryStorageNote">Your library is stored in this browser. Cloud copies are managed separately.</span>
             <button type="button" id="clearButton" class="text-danger">
               Delete all memories
             </button>
