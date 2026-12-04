@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node --test tests/memory-core.test.mjs tests/meko-core.test.mjs",
+    "test": "node --test",
     "demo:video": "node scripts/record-demo.mjs"
   },
   "engines": {
