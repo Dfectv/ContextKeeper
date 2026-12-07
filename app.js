@@ -11,6 +11,7 @@ import {
 import {
   VAULT_STORAGE_KEY, createVault, encryptVault, unlockVault, parseVaultEnvelope
 } from "./vault-crypto.mjs";
+
 const $ = id => document.getElementById(id);
 let memories = [];
 let editingId = null;
@@ -34,6 +35,7 @@ function notify(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("is-visible"), 3200);
 }
+
 function load() {
   if (vaultEnabled) {
     // An encrypted vault is always locked after reloading the page.
@@ -77,7 +79,7 @@ async function commitMemories(next) {
     render();
     return true;
   } catch (error) {
-    notify(`Memory changes could not be saved: ${error.message}`);
+    notify(`Note changes could not be saved: ${error.message}`);
     return false;
   } finally {
     persistenceBusy = false;
@@ -103,10 +105,10 @@ function resetRecallResults() {
   const container = $("recallResults");
   container.replaceChildren();
   const info = node("div", "empty-recall");
-  info.append(node("strong", "", vaultLocked() ? "Your local vault is locked." : "Your memory is ready."));
+  info.append(node("strong", "", vaultLocked() ? "Your local vault is locked." : "Your notes are ready."));
   info.append(node("p", "", vaultLocked()
     ? "Unlock the vault to search local notes. Meko Cloud search is separate."
-    : "Search your saved memories above."));
+    : "Search your saved notes above."));
   container.append(info);
 }
 
@@ -118,7 +120,7 @@ function syncVaultUI() {
   $("vaultActiveControls").hidden = !vaultEnabled || locked;
   $("vaultBackupControls").hidden = !vaultEnabled;
   $("vaultStatus").textContent = !vaultEnabled
-    ? "Not encrypted — local memories are readable in this browser's storage."
+    ? "Not encrypted — local notes are readable in this browser's storage."
     : locked ? "Locked — local notes are encrypted and hidden."
     : "Unlocked — local notes are encrypted when stored.";
   $("vaultStatus").classList.toggle("is-connected", vaultEnabled && !locked);
@@ -141,7 +143,7 @@ function syncVaultUI() {
   $("libraryStorageNote").textContent = !vaultEnabled
     ? "Your library is stored in this browser without encryption. Cloud copies are separate."
     : locked
-      ? "Local memories are encrypted and locked. Cloud copies are managed separately."
+      ? "Local notes are encrypted and locked. Cloud copies are managed separately."
       : "Your local library is encrypted. Meko Cloud copies are not protected by this vault.";
   updateClearFormButton();
 }
@@ -154,12 +156,14 @@ function node(tag, cls, text) {
     el.textContent = String(text);
   return el;
 }
+
 function button(label, className, handler) {
   const el = node("button", className, label);
   el.type = "button";
   el.addEventListener("click", handler);
   return el;
 }
+
 function fmtDate(iso) {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
@@ -170,6 +174,7 @@ function fmtDate(iso) {
         year: "numeric"
       });
 }
+
 function render() {
   const locked = vaultLocked();
   $("totalCount").textContent = locked ? "—" : memories.length;
@@ -180,7 +185,7 @@ function render() {
   if (locked) {
     const info = node("div", "empty-list");
     info.append(node("strong", "", "Encrypted local vault is locked"),
-      node("p", "", "Unlock your vault above to view your saved memories."));
+      node("p", "", "Unlock your vault above to view your saved notes."));
     list.append(info);
     return;
   }
@@ -189,12 +194,12 @@ function render() {
     const empty = node("div", "empty-list");
     empty.append(
       node("div", "empty-symbol", "✧"),
-      node("strong", "Nothing here yet"),
+      node("strong", "", "Nothing here yet"),
       node(
         "p",
         memories.length
           ? "Try a different search or category."
-          : "Save your first memory or load examples above."
+          : "Save your first note or load examples above."
       )
     );
     list.append(empty);
@@ -232,6 +237,7 @@ function render() {
     list.append(card);
   });
 }
+
 // A clear action is helpful only for an unsaved draft. A change to any
 // editor field (including category, pin, or cloud setting) counts as a draft.
 function updateClearFormButton() {
@@ -244,17 +250,19 @@ function updateClearFormButton() {
   $("clearFormButton").hidden = editingId !== null || !hasDraft;
   $("clearFormButton").disabled = saveInProgress || persistenceBusy || vaultLocked();
 }
+
 function resetEditor() {
   $("memoryForm").reset();
   editingId = null;
-  $("saveButton").textContent = "Save memory →";
+  $("saveButton").textContent = "Save note →";
   $("cancelButton").hidden = true;
-  $("editor-title").textContent = "Remember something";
+  $("editor-title").textContent = "Write a note";
   $("saveToMeko").disabled = !mekoConnected;
   $("cloudHelp").textContent = "Cloud storage is separate: editing or deleting a local note will not change its cloud copy.";
   updateClearFormButton();
   syncVaultUI();
 }
+
 function beginEdit(id) {
   if (!localReadAllowed()) return;
   const m = memories.find(x => x.id === id);
@@ -266,16 +274,17 @@ function beginEdit(id) {
   $("memoryCategory").value = m.category;
   $("memoryTags").value = m.tags.join(", ");
   $("memoryPinned").checked = m.pinned;
-  $("saveButton").textContent = "Update memory →";
+  $("saveButton").textContent = "Update note →";
   $("cancelButton").hidden = false;
-  $("editor-title").textContent = "Edit memory";
+  $("editor-title").textContent = "Edit note";
   $("saveToMeko").checked = false;
   $("saveToMeko").disabled = true;
-  $("cloudHelp").textContent = "Edits affect this browser only. To avoid duplicate cloud memories, cloud saving is unavailable while editing.";
+  $("cloudHelp").textContent = "Edits affect this browser only. To avoid duplicate cloud notes, cloud saving is unavailable while editing.";
   updateClearFormButton();
   $("editor").scrollIntoView({ behavior: "smooth" });
   $("memoryTitle").focus({ preventScroll: true });
 }
+
 async function removeMemory(id) {
   if (!localWriteAllowed()) return;
   const m = memories.find(x => x.id === id);
@@ -283,7 +292,7 @@ async function removeMemory(id) {
   const next = memories.filter(x => x.id !== id);
   if (await commitMemories(next)) {
     if (editingId === id) resetEditor();
-    notify("Memory deleted from this browser.");
+    notify("Note deleted from this browser.");
   }
 }
 
@@ -297,11 +306,11 @@ $("memoryForm").addEventListener("submit", async event => {
   const title = $("memoryTitle").value.trim();
   const content = $("memoryContent").value.trim();
   if (!title || !content) {
-    notify("Add both a title and the information to remember.");
+    notify("Enter a title and note details.");
     return;
   }
   if (!editingId && memories.length >= MAX_MEMORIES) {
-    notify("Memory limit reached. Export or delete some memories.");
+    notify("Note limit reached. Export or delete some notes.");
     return;
   }
 
@@ -327,12 +336,12 @@ $("memoryForm").addEventListener("submit", async event => {
 
   // A browser save succeeds independently of the online copy.
   // Never retry cloud writes automatically, since a timeout can occur after a save.
-  let message = updated ? "Memory updated in this browser." : "Memory saved in this browser.";
+  let message = updated ? "Note updated in this browser." : "Note saved in this browser.";
   if (cloudRequested) {
     try {
       if (!mekoConnected) throw new Error("Meko is not connected.");
       await mekoRequest("/api/meko/memories", { title, content });
-      message = "Memory saved in this browser and Meko Cloud.";
+      message = "Note saved in this browser and Meko Cloud.";
     } catch (error) {
       message = `Saved in this browser, but cloud save was not confirmed: ${error.message}`;
     }
@@ -366,7 +375,7 @@ $("recallForm").addEventListener("submit", async event => {
   const submit = $("recallForm").querySelector('button[type="submit"]');
   const generation = ++searchGeneration;
   const local = vaultLocked() ? [] : rankMemories(memories, query, 3);
-  results.textContent = "Searching your memories...";
+  results.textContent = "Searching your notes...";
   submit.disabled = true;
 
   let cloud = [];
@@ -406,7 +415,7 @@ $("recallForm").addEventListener("submit", async event => {
     if (title && content && known.has(`${title.toLowerCase()}\n${content.toLowerCase()}`)) continue;
     const card = node("div", "recall-result");
     const top = node("div", "recall-result-top");
-    top.append(node("strong", "", title || "Cloud memory"), node("span", "category-pill", "Meko Cloud"));
+    top.append(node("strong", "", title || "Cloud note"), node("span", "category-pill", "Meko Cloud"));
     card.append(top, node("p", "", content || text));
     results.append(card);
     if (title && content) known.add(`${title.toLowerCase()}\n${content.toLowerCase()}`);
@@ -414,13 +423,14 @@ $("recallForm").addEventListener("submit", async event => {
 
   if (!results.children.length) {
     const empty = node("div", "empty-recall");
-    empty.append(node("strong", "", "No matching memories yet."),
+    empty.append(node("strong", "", "No matching notes yet."),
       node("p", "", "Try different keywords, or save a note about this topic."));
     results.append(empty);
   }
   if (cloudError) results.append(node("p", "cloud-search-warning", `Local results are shown. Meko Cloud search failed: ${cloudError}`));
   submit.disabled = false;
 });
+
 $("seedButton").addEventListener("click", async () => {
   if (!localWriteAllowed()) return;
   const samples = [
@@ -440,21 +450,33 @@ $("seedButton").addEventListener("click", async () => {
       category: "Preference", tags: ["web", "tools"], pinned: false
     },
     {
-      title: "Memory project decision",
+      title: "ContextKeeper project decision",
       content:
         "The first version will use localStorage for persistence and " +
         "keyword-based recall, with optional Meko Cloud storage and search.",
       category: "Decision", tags: ["contextcon", "architecture"], pinned: false
     }
   ];
+
+  // Recognize both titles of the project-decision example so existing
+  // browser libraries don't receive a duplicate after the terminology change.
+  // Do not rename or overwrite a note that the user has already saved.
   const existingTitles = new Set(memories.map(m => m.title.trim().toLowerCase()));
-  const missing = samples.filter(s => !existingTitles.has(s.title.toLowerCase()));
+  const missing = samples.filter(s => {
+    const title = s.title.trim().toLowerCase();
+    if (existingTitles.has(title)) return false;
+    if (title === "contextkeeper project decision") {
+      return !existingTitles.has("memory project decision");
+    }
+    return true;
+  });
+
   if (!missing.length) {
-    notify("Example memories are already loaded.");
+    notify("Example notes are already loaded.");
     return;
   }
   if (memories.length + missing.length > MAX_MEMORIES) {
-    notify("Not enough room for the remaining example memories.");
+    notify("Not enough room for the remaining example notes.");
     return;
   }
   const now = new Date().toISOString();
@@ -462,7 +484,7 @@ $("seedButton").addEventListener("click", async () => {
     ...s, id: crypto.randomUUID(), createdAt: now, updatedAt: now
   }));
   if (await commitMemories([...additions, ...memories])) {
-    notify(`${additions.length} example ${additions.length === 1 ? "memory" : "memories"} added.`);
+    notify(`${additions.length} example ${additions.length === 1 ? "note" : "notes"} added.`);
   }
 });
 
@@ -472,7 +494,7 @@ $("exportButton").addEventListener("click", () => {
     return;
   }
   if (!memories.length) {
-    notify("Save some memories before exporting.");
+    notify("Save some notes before exporting.");
     return;
   }
   downloadJSON({ app: "ContextKeeper", version: 1,
@@ -500,7 +522,7 @@ $("importFile").addEventListener("change", async (event) => {
       }
     }
     if (await commitMemories([...memories, ...unique])) {
-      notify(`Imported ${unique.length} memories${vaultEnabled ? " into your encrypted vault" : ""}.`);
+      notify(`Imported ${unique.length} notes${vaultEnabled ? " into your encrypted vault" : ""}.`);
     }
   } catch {
     notify("Couldn't import the JSON file. Check its format.");
@@ -509,11 +531,11 @@ $("importFile").addEventListener("change", async (event) => {
 
 $("clearButton").addEventListener("click", async () => {
   if (!localWriteAllowed() || !memories.length) return;
-  if (!confirm("Delete every local memory? Meko Cloud copies will not be deleted. Export a backup first if needed.")) return;
+  if (!confirm("Delete every local note? Meko Cloud copies will not be deleted. Export a backup first if needed.")) return;
   if (await commitMemories([])) {
     resetEditor();
     resetRecallResults();
-    notify("All local memories deleted.");
+    notify("All local notes deleted.");
   }
 });
 
@@ -528,7 +550,7 @@ $("vaultSetupForm").addEventListener("submit", async event => {
     return;
   }
   if (memories.length && !$("vaultBackupConfirmed").checked) {
-    notify("Export your existing memories and confirm the backup first.");
+    notify("Export your existing notes and confirm the backup first.");
     return;
   }
   vaultTransitionBusy = true;
@@ -574,7 +596,7 @@ $("vaultUnlockForm").addEventListener("submit", async event => {
       localStorage.getItem(VAULT_STORAGE_KEY)
     );
     const validated = decrypted.memories.map(validateMemory);
-    if (validated.some(x => !x)) throw new Error("The vault contains invalid memories.");
+    if (validated.some(x => !x)) throw new Error("The vault contains invalid notes.");
     vaultKey = decrypted.key;
     memories = validated;
     $("vaultUnlockForm").reset();
@@ -627,8 +649,8 @@ $("vaultRestoreForm").addEventListener("submit", async event => {
     const envelope = parseVaultEnvelope(await file.text());
     const decrypted = await unlockVault(passphrase, envelope);
     const validated = decrypted.memories.map(validateMemory);
-    if (validated.some(x => !x)) throw new Error("Invalid memories in encrypted backup.");
-    if (!confirm("Replace ALL local ContextKeeper memories with this encrypted backup? Back up your current library first. Meko Cloud is unchanged.")) return;
+    if (validated.some(x => !x)) throw new Error("Invalid notes in encrypted backup.");
+    if (!confirm("Replace ALL local ContextKeeper notes with this encrypted backup? Back up your current library first. Meko Cloud is unchanged.")) return;
     const oldVault = localStorage.getItem(VAULT_STORAGE_KEY);
     const oldPlain = localStorage.getItem(STORAGE_KEY);
     try {

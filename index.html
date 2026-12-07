@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#101b2d" />
     <meta
       name="description"
-      content="ContextKeeper: a small memory and retrieval prototype for CSC 193A and ContextCon."
+      content="ContextKeeper: a note-taking and search application for CSC 193A and ContextCon."
     />
-    <title>ContextKeeper | Personal Memory Lab</title>
+    <title>ContextKeeper | Personal Notes</title>
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="app.js"></script>
   </head>
@@ -44,7 +44,7 @@
 
             <div class="hero-actions">
               <a class="button button-primary" href="#editor">
-                Add your first memory
+                Add your first note
                 <span aria-hidden="true">↗</span>
               </a>
               <button
@@ -52,7 +52,7 @@
                 type="button"
                 id="seedButton"
               >
-                Load example memories
+                Load example notes
               </button>
             </div>
           </div>
@@ -67,12 +67,12 @@
           </div>
         </section>
 
-        <section class="statistics" aria-label="Memory statistics">
+        <section class="statistics" aria-label="Note statistics">
           <div class="stat-card">
             <span class="stat-icon" aria-hidden="true">▤</span>
             <div>
               <strong id="totalCount">0</strong>
-              <span>Memories saved</span>
+              <span>Notes saved</span>
             </div>
           </div>
 
@@ -80,7 +80,7 @@
             <span class="stat-icon" aria-hidden="true">◇</span>
             <div>
               <strong id="pinnedCount">0</strong>
-              <span>Pinned memories</span>
+              <span>Pinned notes</span>
             </div>
           </div>
 
@@ -97,7 +97,7 @@
           <div class="panel-heading">
             <div>
               <span class="section-kicker">OPTIONAL / SECURITY</span>
-              <h2 id="vault-title">Protect your local memories</h2>
+              <h2 id="vault-title">Protect your local notes</h2>
             </div>
             <span class="panel-icon" aria-hidden="true">♧</span>
           </div>
@@ -109,13 +109,13 @@
             <summary>Manage encryption and backups</summary>
             <div class="vault-detail-body">
           <p class="panel-intro">
-            Encrypt the memories stored in this browser with a personal passphrase.
+            Encrypt the notes stored in this browser with a personal passphrase.
             A locked vault hides your local notes until you unlock it.
             <strong>Meko Cloud copies are separate and are not encrypted by this feature.</strong>
           </p>
           <form id="vaultSetupForm" class="vault-form">
             <p class="vault-hint">
-              Before enabling encryption, use <strong>Export JSON</strong> in Saved Memories
+              Before enabling encryption, use <strong>Export JSON</strong> in Saved Notes
               and verify your downloaded backup. After encryption, you will need your
               passphrase to recover the vault. There is no password reset.
             </p>
@@ -133,7 +133,7 @@
             </div>
             <label class="check-label vault-backup-confirm">
               <input type="checkbox" id="vaultBackupConfirmed" />
-              <span>I exported and verified a backup of my existing memories (if any).</span>
+              <span>I exported and verified a backup of my existing notes (if any).</span>
             </label>
             <button class="button button-primary" type="submit" id="vaultSetupButton">
               Encrypt local library
@@ -200,7 +200,7 @@
             <div class="panel-heading">
               <div>
                 <span class="section-kicker">01 / CAPTURE</span>
-                <h2 id="editor-title">Remember something</h2>
+                <h2 id="editor-title">Write a note</h2>
               </div>
               <span class="panel-icon" aria-hidden="true">＋</span>
             </div>
@@ -223,7 +223,7 @@
               />
 
               <label for="memoryContent">
-                What should be remembered?
+                Note details
                 <span aria-hidden="true">*</span>
               </label>
               <textarea
@@ -258,7 +258,7 @@
 
               <label class="check-label">
                 <input type="checkbox" id="memoryPinned" />
-                <span>Pin this memory for easy access</span>
+                <span>Pin this note for easy access</span>
               </label>
 
               <div class="cloud-option">
@@ -278,7 +278,7 @@
                   type="submit"
                   id="saveButton"
                 >
-                  Save memory <span aria-hidden="true">→</span>
+                  Save note <span aria-hidden="true">→</span>
                 </button>
                 <button
                   class="button button-subtle"
@@ -307,7 +307,7 @@
             <div class="panel-heading">
               <div>
                 <span class="section-kicker">02 / RETRIEVE</span>
-                <h2 id="recall-title">Ask your memory</h2>
+                <h2 id="recall-title">Search your notes</h2>
               </div>
               <span class="panel-icon" aria-hidden="true">⌕</span>
             </div>
@@ -326,7 +326,7 @@
                 maxlength="180"
               />
               <button class="button button-primary" type="submit">
-                Find memories <span aria-hidden="true">→</span>
+                Find notes <span aria-hidden="true">→</span>
               </button>
             </form>
 
@@ -338,14 +338,14 @@
             >
               <div class="empty-recall">
                 <span class="empty-symbol" aria-hidden="true">⌁</span>
-                <strong>Your memory is ready.</strong>
+                <strong>Your notes are ready.</strong>
                 <p>Add some notes, then ask a question to recall them.</p>
               </div>
             </div>
 
             <div class="note">
               <span aria-hidden="true">ⓘ</span>
-              Local notes use keyword matching; Meko Cloud searches may also find related ideas. Results show where each memory was found.
+              Local notes use keyword matching; Meko Cloud searches may also find related ideas. Results show where each note was found.
             </div>
           </section>
         </div>
@@ -358,7 +358,7 @@
           <div class="library-heading">
             <div>
               <span class="section-kicker">03 / YOUR LIBRARY</span>
-              <h2 id="library-title">Saved memories</h2>
+              <h2 id="library-title">Saved notes</h2>
             </div>
 
             <div class="library-actions">
@@ -406,7 +406,7 @@
           <div class="library-footer">
             <span id="libraryStorageNote">Your library is stored in this browser. Cloud copies are managed separately.</span>
             <button type="button" id="clearButton" class="text-danger">
-              Delete all memories
+              Delete all notes
             </button>
           </div>
         </section>
