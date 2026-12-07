@@ -392,8 +392,8 @@ textarea {
   line-height: 1.5;
 }
 
-#memoryForm>input,
-#memoryForm>textarea {
+#noteForm>input,
+#noteForm>textarea {
   margin-bottom: 17px;
 }
 
@@ -541,13 +541,13 @@ textarea {
   margin: 22px 0;
 }
 
-.memory-grid {
+.note-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 15px;
 }
 
-.memory-card {
+.note-card {
   min-height: 225px;
   border-radius: 13px;
   padding: 19px;
@@ -557,7 +557,7 @@ textarea {
   flex-direction: column;
 }
 
-.memory-header {
+.note-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -597,13 +597,13 @@ textarea {
   font-size: 12px;
 }
 
-.memory-card h3 {
+.note-card h3 {
   font: 800 16px Manrope,system-ui,sans-serif;
   margin: 17px 0 9px;
   line-height: 1.4;
 }
 
-.memory-text {
+.note-text {
   white-space: pre-wrap;
   color: #c1d2e3;
   font-size: 12px;
@@ -626,7 +626,7 @@ textarea {
   color: #9dd4de;
 }
 
-.memory-footer {
+.note-footer {
   border-top: 1px solid #324960;
   padding-top: 12px;
   margin-top: 14px;
@@ -636,12 +636,12 @@ textarea {
   gap: 8px;
 }
 
-.memory-footer small {
+.note-footer small {
   color: #91adc3;
   font-size: 10px;
 }
 
-.memory-actions {
+.note-actions {
   display: flex;
   gap: 8px;
 }
@@ -726,7 +726,7 @@ textarea {
   .workspace {
     grid-template-columns: 1fr;
   }
-  .memory-grid {
+  .note-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
   .hero {
@@ -793,7 +793,7 @@ textarea {
   .panel {
     padding: 20px;
   }
-  .memory-grid {
+  .note-grid {
     grid-template-columns: 1fr;
   }
   .field-row {

@@ -6,7 +6,7 @@ import {
 } from "@modelcontextprotocol/client";
 
 import {
-  formatMekoMemory,
+  formatMekoNote,
   unwrapMekoResponse,
   normalizeMekoMatches
 } from "./meko-core.mjs";
@@ -20,7 +20,7 @@ export function mekoIsConfigured() {
   );
 }
 
-// Use the same conversation across app restarts so saved memories can be
+// Use the same conversation across app restarts so saved notes can be
 // recalled in later sessions. Derived from the user's datapack ID.
 function conversationIdFor(datapackId) {
   const hex = createHash("sha256")
@@ -73,13 +73,13 @@ async function callMekoTool(name, argumentsForTool) {
   }
 }
 
-export async function addMekoMemory(memory) {
-  const text = formatMekoMemory(memory);
+export async function addMekoNote(note) {
+  const text = formatMekoNote(note);
   const response = await callMekoTool("memory_add", { text });
   const data = unwrapMekoResponse(response);
 
   if (!Array.isArray(data.results) || !data.results.length) {
-    throw new Error("Meko did not confirm that the memory was stored.");
+    throw new Error("Meko did not confirm that the note was stored.");
   }
 
   return {
@@ -88,9 +88,9 @@ export async function addMekoMemory(memory) {
   };
 }
 
-export async function searchMekoMemories(query) {
+export async function searchMekoNotes(query) {
   if (typeof query !== "string" || !query.trim()) {
-    throw new Error("Enter a question to search your Meko memories.");
+    throw new Error("Enter a question to search your Meko notes.");
   }
 
   const response = await callMekoTool("memory_search", {

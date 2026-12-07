@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  formatMekoMemory,
+  formatMekoNote,
   normalizeMekoMatches,
   unwrapMekoResponse
 } from "../meko-core.mjs";
@@ -18,16 +18,16 @@ const testResult = {
   }
 };
 
-test("formats a memory for cloud storage", () => {
+test("formats a note for Meko Cloud", () => {
   assert.equal(
-    formatMekoMemory({ title: "Theme", content: "Navy and mint" }),
+    formatMekoNote({ title: "Theme", content: "Navy and mint" }),
     "Title: Theme\nMemory: Navy and mint"
   );
 });
 
-test("rejects empty cloud memories", () => {
+test("rejects empty cloud notes", () => {
   assert.throws(() => {
-    formatMekoMemory({ title: " ", content: "Navy" });
+    formatMekoNote({ title: " ", content: "Navy" });
   });
 });
 
@@ -49,7 +49,7 @@ test("raises an error for Meko tool errors", () => {
   });
 });
 
-test("prioritizes Orion over a semantically scored but unrelated memory", () => {
+test("prioritizes Orion over a semantically scored but unrelated note", () => {
   const response = {
     structuredContent: {
       result: JSON.stringify({

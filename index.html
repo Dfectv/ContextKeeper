@@ -210,24 +210,24 @@
               home.
             </p>
 
-            <form id="memoryForm">
-              <label for="memoryTitle">
+            <form id="noteForm">
+              <label for="noteTitle">
                 Title <span aria-hidden="true">*</span>
               </label>
               <input
                 type="text"
-                id="memoryTitle"
+                id="noteTitle"
                 maxlength="80"
                 placeholder="e.g., CSC 193A final project"
                 required
               />
 
-              <label for="memoryContent">
+              <label for="noteContent">
                 Note details
                 <span aria-hidden="true">*</span>
               </label>
               <textarea
-                id="memoryContent"
+                id="noteContent"
                 rows="5"
                 maxlength="2000"
                 placeholder="Write a useful detail you'll want to find later..."
@@ -236,8 +236,8 @@
 
               <div class="field-row">
                 <div>
-                  <label for="memoryCategory">Category</label>
-                  <select id="memoryCategory">
+                  <label for="noteCategory">Category</label>
+                  <select id="noteCategory">
                     <option value="Fact">Fact</option>
                     <option value="Preference">Preference</option>
                     <option value="Decision">Decision</option>
@@ -246,10 +246,10 @@
                 </div>
 
                 <div>
-                  <label for="memoryTags">Tags</label>
+                  <label for="noteTags">Tags</label>
                   <input
                     type="text"
-                    id="memoryTags"
+                    id="noteTags"
                     maxlength="120"
                     placeholder="school, project"
                   />
@@ -257,7 +257,7 @@
               </div>
 
               <label class="check-label">
-                <input type="checkbox" id="memoryPinned" />
+                <input type="checkbox" id="notePinned" />
                 <span>Pin this note for easy access</span>
               </label>
 
@@ -398,8 +398,8 @@
           </div>
 
           <div
-            id="memoryList"
-            class="memory-grid"
+            id="noteList"
+            class="note-grid"
             aria-live="polite"
           ></div>
 

@@ -17,8 +17,8 @@ const BASE_URL = process.env.DEMO_URL || "http://localhost:8000";
 
 const TEST_PASSPHRASE = "temporary-vault-test-passphrase-2026";
 
-const PLAIN_KEY = "contextkeeper.memories.v1";
-const VAULT_KEY = "contextkeeper.memories.encrypted.v1";
+const PLAIN_KEY = "contextkeeper.notes.v1";
+const VAULT_KEY = "contextkeeper.notes.encrypted.v1";
 
 async function newTestPage(browser) {
   const context = await browser.newContext();
@@ -60,15 +60,15 @@ async function newTestPage(browser) {
 async function waitForCount(page, expected) {
   await page.waitForFunction(
     expectedCount =>
-      document.querySelectorAll("#memoryList .memory-card")
+      document.querySelectorAll("#noteList .note-card")
         .length === expectedCount,
     expected
   );
 }
 
-async function saveMemory(page, title, content) {
-  await page.locator("#memoryTitle").fill(title);
-  await page.locator("#memoryContent").fill(content);
+async function saveNote(page, title, content) {
+  await page.locator("#noteTitle").fill(title);
+  await page.locator("#noteContent").fill(content);
 
   assert.equal(
     await page.locator("#saveToMeko").isChecked(),
@@ -79,7 +79,7 @@ async function saveMemory(page, title, content) {
   await page.locator("#saveButton").click();
 
   await page.waitForFunction(() =>
-    document.querySelector("#memoryTitle")?.value === ""
+    document.querySelector("#noteTitle")?.value === ""
   );
 }
 
@@ -110,7 +110,7 @@ async function main() {
 
     // TEST 1: Verify plaintext storage before migration.
 
-    await saveMemory(
+    await saveNote(
       page,
       "Vault Regression",
       "The private number is 7281."
@@ -196,7 +196,7 @@ async function main() {
     await waitForVaultStatus(page, "Locked");
 
     assert.equal(
-      await page.locator("#memoryList .memory-card").count(),
+      await page.locator("#noteList .note-card").count(),
       0
     );
 
@@ -224,7 +224,7 @@ async function main() {
 
     console.log("PASS: Lock, refresh, and wrong-passphrase rejection");
 
-    // TEST 5: Editing a memory must re-encrypt its contents.
+    // TEST 5: Editing a note must re-encrypt its contents.
 
     const beforeEdit = JSON.parse(
       await page.evaluate(
@@ -233,18 +233,18 @@ async function main() {
       )
     );
 
-    await page.locator("#memoryList .memory-card")
+    await page.locator("#noteList .note-card")
       .filter({ hasText: "Vault Regression" })
       .getByRole("button", { name: "Edit" })
       .click();
 
-    await page.locator("#memoryContent")
+    await page.locator("#noteContent")
       .fill("The private number is 7282.");
 
     await page.locator("#saveButton").click();
 
     await page.waitForFunction(() =>
-      document.querySelector("#memoryList")
+      document.querySelector("#noteList")
         ?.textContent.includes("7282")
     );
 
@@ -291,7 +291,7 @@ async function main() {
 
     const other = target.page;
 
-    await saveMemory(
+    await saveNote(
       other,
       "Keep Me",
       "Restore failures must preserve this note."
@@ -322,7 +322,7 @@ async function main() {
     );
 
     assert.match(
-      await other.locator("#memoryList").innerText(),
+      await other.locator("#noteList").innerText(),
       /Keep Me/
     );
 
@@ -334,7 +334,7 @@ async function main() {
       null
     );
 
-    console.log("PASS: Failed restore preserves existing memories");
+    console.log("PASS: Failed restore preserves existing notes");
 
     // TEST 8: Restore the valid backup to another browser context.
 
@@ -350,7 +350,7 @@ async function main() {
     await waitForVaultStatus(other, "Unlocked");
     await waitForCount(other, 1);
 
-    const restored = await other.locator("#memoryList")
+    const restored = await other.locator("#noteList")
       .innerText();
 
     assert.match(restored, /private number is 7282/);
@@ -394,7 +394,7 @@ async function main() {
       /already loaded/i
     );
 
-    console.log("PASS: Example memories are not duplicated");
+    console.log("PASS: Example notes are not duplicated");
 
     console.log(
       "\nALL ENCRYPTED-VAULT BROWSER CHECKS PASSED"

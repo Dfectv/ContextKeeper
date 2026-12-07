@@ -3,13 +3,13 @@
 
 **A personal note-taking web application for CSC 193A and ContextCon: Remember Everything.**
 
-ContextKeeper helps users save, organize, protect, and retrieve information they want to remember. It combines a local browser-based memory library with optional Meko Cloud storage and search.
+ContextKeeper helps users save, organize, protect, and retrieve information they want to remember. It combines a local browser-based note library with optional Meko Cloud storage and search.
 
 The application is built using HTML, CSS, JavaScript, and Node.js.
 
 ## Features
 
-### Memory Management
+### Note Management
 
 - Create, edit, and delete notes.
 - Organize notes using categories and tags.
@@ -32,7 +32,7 @@ The unified note form provides an **Also save to Meko Cloud** switch.
 - Search results identify whether information came from the browser or Meko Cloud.
 - The Meko API key remains on the Node.js backend.
 
-Local and cloud memories are not automatically synchronized. Editing or deleting a local note does not modify its existing Meko Cloud copy.
+Local and cloud notes are not automatically synchronized. Editing or deleting a local note does not modify its existing Meko Cloud copy.
 
 Meko search retrieves stored information. It is not a generative AI chatbot.
 
@@ -52,11 +52,11 @@ The derived encryption key is non-extractable and is kept in memory only while t
 
 Encrypted data is stored in localStorage under:
 
-`contextkeeper.memories.encrypted.v1`
+`contextkeeper.notes.encrypted.v1`
 
 The original unencrypted storage key is:
 
-`contextkeeper.memories.v1`
+`contextkeeper.notes.v1`
 
 After a successful encryption migration, ContextKeeper verifies that the encrypted data can be decrypted before removing the original plaintext storage entry.
 
@@ -73,7 +73,7 @@ When the vault is locked:
 
 The vault starts locked after refreshing or reopening the page.
 
-Meko Cloud storage remains separate. **Local vault encryption does not encrypt memories sent to Meko Cloud.**
+Meko Cloud storage remains separate. **Local vault encryption does not encrypt notes sent to Meko Cloud.**
 
 #### Encrypted Backups
 
@@ -83,13 +83,13 @@ An encrypted backup can be restored in another supported browser using the origi
 
 Restoration replaces the current local library only after successful decryption and user confirmation.
 
-Incorrect passphrases and invalid encrypted backups must not replace existing local memories.
+Incorrect passphrases and invalid encrypted backups must not replace existing local notes.
 
-**Important:** There is no passphrase reset or recovery service. Losing the passphrase can permanently prevent access to encrypted memories and encrypted backups.
+**Important:** There is no passphrase reset or recovery service. Losing the passphrase can permanently prevent access to encrypted notes and encrypted backups.
 
 ## Security Considerations
 
-Encryption protects local memory contents stored in the browser, but it does not make ContextKeeper immune to every security threat.
+Encryption protects local note contents stored in the browser, but it does not make ContextKeeper immune to every security threat.
 
 The encrypted vault does not protect against:
 
@@ -98,7 +98,7 @@ The encrypted vault does not protect against:
 - Someone accessing an already-unlocked vault.
 - Previously exported plaintext JSON backups.
 - Previously stored plaintext data that may remain in device or browser backups.
-- Memories separately saved to Meko Cloud.
+- Notes separately saved to Meko Cloud.
 
 Removing the original plaintext localStorage entry does not guarantee secure physical erasure of previously stored bytes.
 
@@ -183,7 +183,7 @@ The Node.js backend communicates with Meko using the configured credentials.
 Before encrypting an existing local library:
 
 1. Open ContextKeeper and verify that your saved notes are present.
-2. In **Saved memories**, select **Export JSON**.
+2. In **Saved notes**, select **Export JSON**.
 3. Open the exported file and verify that it contains your notes.
 4. Store the plaintext backup somewhere private.
 5. Expand **Protect your local notes → Manage encryption and backups**.
@@ -213,7 +213,7 @@ Local vaults do not automatically synchronize across computers.
 
 ## Automated Testing
 
-ContextKeeper includes unit tests for local memory behavior, Meko response handling, and encryption.
+ContextKeeper includes unit tests for local note behavior, Meko response handling, and encryption.
 
 Run the full Node.js test suite:
 
@@ -221,13 +221,13 @@ Run the full Node.js test suite:
 npm test
 ```
 
-The current suite contains 26 tests, including 10 encryption-focused tests.
+The current suite contains 42 tests, including 10 encryption-focused tests.
 
 These tests cover:
 
-- Memory validation and keyword matching.
+- Note validation and keyword matching.
 - JSON import handling.
-- Meko memory formatting and result normalization.
+- Meko note formatting and result normalization.
 - AES-GCM encryption and decryption.
 - Incorrect passphrase rejection.
 - Encrypted-data tampering detection.
@@ -250,7 +250,7 @@ node .\scripts\vault-browser-check.mjs
 
 This Playwright-based regression script verifies:
 
-- Existing plaintext memory migration.
+- Existing plaintext note migration.
 - Backup acknowledgement requirements.
 - Removal of the plaintext storage entry.
 - Locking and unlocking.
@@ -260,7 +260,7 @@ This Playwright-based regression script verifies:
 - Encrypted backup downloads.
 - Preservation of existing data after failed restoration.
 - Successful restoration in a separate browser context.
-- Duplicate prevention when loading example memories.
+- Duplicate prevention when loading example notes.
 
 The browser test uses isolated browser contexts and prevents Meko Cloud requests.
 
@@ -271,10 +271,10 @@ The existing Meko helper scripts support manual integration testing.
 Example:
 
 ```powershell
-node --env-file=.env .\scripts\meko-memory-smoke.mjs search
+node --env-file=.env .\scripts\meko-note-smoke.mjs search
 ```
 
-Cloud testing requires valid credentials. Avoid using sensitive information in test memories.
+Cloud testing requires valid credentials. Avoid using sensitive information in test notes.
 
 ## Automated Demonstration
 
@@ -298,10 +298,10 @@ The demonstration script may be updated separately as new application features a
 |---|---|
 | `index.html` | Application interface |
 | `styles.css` | Responsive layout and styling |
-| `app.js` | Memory management, search, and vault interface logic |
-| `memory-core.mjs` | Memory validation, filtering, and keyword ranking |
+| `app.js` | Note management, search, and vault interface logic |
+| `note-core.mjs` | Note validation, filtering, and keyword ranking |
 | `vault-crypto.mjs` | Encryption, decryption, and encrypted vault validation |
-| `meko-core.mjs` | Meko result parsing and memory formatting |
+| `meko-core.mjs` | Meko result parsing and note formatting |
 | `meko-service.mjs` | Server-side Meko MCP integration |
 | `server.mjs` | Local HTTP server and API routing |
 | `tests/` | Automated unit tests |
@@ -312,7 +312,7 @@ The demonstration script may be updated separately as new application features a
 
 ContextKeeper was developed for **CSC 193A (Web Programming)** as a prototype associated with participation in **ContextCon: Remember Everything**.
 
-The project demonstrates browser-based storage, JavaScript application development, Node.js backend integration, cloud memory retrieval, automated testing, and optional client-side encryption.
+The project demonstrates browser-based storage, JavaScript application development, Node.js backend integration, cloud note retrieval, automated testing, and optional client-side encryption.
 
 ## Repository
 

@@ -1,6 +1,6 @@
 export const CATEGORIES = ["Fact", "Preference", "Decision", "Task"];
-export const STORAGE_KEY = "contextkeeper.memories.v1";
-export const MAX_MEMORIES = 250;
+export const STORAGE_KEY = "contextkeeper.notes.v1";
+export const MAX_NOTES = 250;
 
 const STOP_WORDS = new Set(
   (
@@ -42,7 +42,7 @@ export function tagsFromText(text) {
     .map(tag => tag.slice(0, 24));
 }
 
-export function validateMemory(record) {
+export function validateNote(record) {
   if (!record || typeof record !== "object") return null;
 
   const title = typeof record.title === "string"
@@ -77,17 +77,17 @@ export function validateMemory(record) {
   };
 }
 
-export function rankMemories(memories, question, limit = 3) {
+export function rankNotes(notes, question, limit = 3) {
   const query = String(question || "").trim().toLowerCase();
   const queryWords = words(query);
 
   if (!queryWords.length) return [];
 
-  return memories
-    .map(memory => {
-      const title = new Set(words(memory.title));
-      const body = new Set(words(memory.content));
-      const tags = new Set(words(memory.tags.join(" ")));
+  return notes
+    .map(note => {
+      const title = new Set(words(note.title));
+      const body = new Set(words(note.content));
+      const tags = new Set(words(note.tags.join(" ")));
       let score = 0;
       const matched = [];
 
@@ -99,29 +99,29 @@ export function rankMemories(memories, question, limit = 3) {
         if (body.has(word)) score += 1;
       }
 
-      if (memory.title.toLowerCase().includes(query)) score += 5;
-      if (memory.content.toLowerCase().includes(query)) score += 3;
-      if (memory.pinned && score > 0) score += 0.25;
+      if (note.title.toLowerCase().includes(query)) score += 5;
+      if (note.content.toLowerCase().includes(query)) score += 3;
+      if (note.pinned && score > 0) score += 0.25;
 
-      return { memory, score, matched };
+      return { note, score, matched };
     })
     .filter(item => item.score > 0)
     .sort(
       (a, b) => b.score - a.score ||
-        b.memory.updatedAt.localeCompare(a.memory.updatedAt)
+        b.note.updatedAt.localeCompare(a.note.updatedAt)
     )
     .slice(0, limit);
 }
 
-export function filterMemories(memories, search, category) {
+export function filterNotes(notes, search, category) {
   const terms = words(search);
 
-  return memories
-    .filter(memory =>
-      (category === "All" || memory.category === category) &&
+  return notes
+    .filter(note =>
+      (category === "All" || note.category === category) &&
       terms.every(term =>
         words(
-          `${memory.title} ${memory.content} ${memory.tags.join(" ")}`
+          `${note.title} ${note.content} ${note.tags.join(" ")}`
         ).includes(term)
       )
     )
@@ -131,16 +131,24 @@ export function filterMemories(memories, search, category) {
     );
 }
 
-export function parseImportedMemories(text) {
+export function parseImportedNotes(text) {
   const parsed = JSON.parse(text);
-  const items = Array.isArray(parsed) ? parsed : parsed?.memories;
+  if (parsed && !Array.isArray(parsed) &&
+      Object.hasOwn(parsed, "notes") &&
+      Object.hasOwn(parsed, "memories")) {
+    throw new Error("Backup contains both notes and legacy memories fields.");
+  }
+
+  const items = Array.isArray(parsed)
+    ? parsed
+    : (parsed?.notes ?? parsed?.memories);
 
   if (!Array.isArray(items)) {
-    throw new Error("File must contain a memories array.");
+    throw new Error("File must contain a notes array.");
   }
 
   return items
-    .slice(0, MAX_MEMORIES)
-    .map(validateMemory)
+    .slice(0, MAX_NOTES)
+    .map(validateNote)
     .filter(Boolean);
 }
