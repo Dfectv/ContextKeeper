@@ -1,7 +1,7 @@
 
 # ContextKeeper
 
-**A personal memory management web application for CSC 193A and ContextCon: Remember Everything.**
+**A personal note-taking web application for CSC 193A and ContextCon: Remember Everything.**
 
 ContextKeeper helps users save, organize, protect, and retrieve information they want to remember. It combines a local browser-based memory library with optional Meko Cloud storage and search.
 
@@ -11,34 +11,34 @@ The application is built using HTML, CSS, JavaScript, and Node.js.
 
 ### Memory Management
 
-- Create, edit, and delete memories.
-- Organize memories using categories and tags.
-- Pin important memories for easier access.
-- Search saved memories using keyword-based retrieval.
-- Filter saved memories by category.
-- Preserve local memories between browser sessions.
+- Create, edit, and delete notes.
+- Organize notes using categories and tags.
+- Pin important notes for easier access.
+- Search saved notes using keyword-based retrieval.
+- Filter saved notes by category.
+- Preserve local notes between browser sessions.
 - Import and export JSON backups.
-- Load built-in example memories without creating duplicates.
+- Load built-in example notes without creating duplicates.
 
 ### Meko Cloud Integration
 
 ContextKeeper includes optional integration with the Meko Context Engine through the Model Context Protocol (MCP).
 
-The unified memory form provides an **Also save to Meko Cloud** switch.
+The unified note form provides an **Also save to Meko Cloud** switch.
 
-- When disabled, memories are saved only in the browser.
-- When enabled, memories are saved locally and a separate copy is sent to Meko Cloud.
-- The unified search interface retrieves local memories and relevant Meko Cloud results.
+- When disabled, notes are saved only in the browser.
+- When enabled, notes are saved locally and a separate copy is sent to Meko Cloud.
+- The unified search interface retrieves local notes and relevant Meko Cloud results.
 - Search results identify whether information came from the browser or Meko Cloud.
 - The Meko API key remains on the Node.js backend.
 
-Local and cloud memories are not automatically synchronized. Editing or deleting a local memory does not modify its existing Meko Cloud copy.
+Local and cloud memories are not automatically synchronized. Editing or deleting a local note does not modify its existing Meko Cloud copy.
 
 Meko search retrieves stored information. It is not a generative AI chatbot.
 
-### Encrypted Local Memory Vault
+### Encrypted Local Notes Vault
 
-ContextKeeper supports optional encryption of the local browser memory library.
+ContextKeeper supports optional encryption of the local browser note library.
 
 The encrypted vault uses:
 
@@ -66,9 +66,9 @@ Users can protect their local library with a passphrase of at least 12 character
 
 When the vault is locked:
 
-- Local memories are hidden.
-- Local memory counts are hidden.
-- Local memory editing and saving are unavailable.
+- Local notes are hidden.
+- Local note counts are hidden.
+- Local note editing and saving are unavailable.
 - The passphrase is required to regain access.
 
 The vault starts locked after refreshing or reopening the page.
@@ -182,15 +182,15 @@ The Node.js backend communicates with Meko using the configured credentials.
 
 Before encrypting an existing local library:
 
-1. Open ContextKeeper and verify that your saved memories are present.
+1. Open ContextKeeper and verify that your saved notes are present.
 2. In **Saved memories**, select **Export JSON**.
-3. Open the exported file and verify that it contains your memories.
+3. Open the exported file and verify that it contains your notes.
 4. Store the plaintext backup somewhere private.
-5. Expand **Protect your local memories → Manage encryption and backups**.
+5. Expand **Protect your local notes → Manage encryption and backups**.
 6. Enter and confirm a strong passphrase of at least 12 characters.
 7. Check the backup acknowledgement.
 8. Select **Encrypt local library**.
-9. Confirm that your saved memories are still available.
+9. Confirm that your saved notes are still available.
 10. Lock the vault, refresh the page, and unlock it to verify persistence.
 11. Download an encrypted vault backup and store it securely.
 
@@ -199,15 +199,15 @@ The initial JSON export is not encrypted. Do not share it publicly.
 ### Restoring an Encrypted Vault
 
 1. Open ContextKeeper in the destination browser.
-2. Expand **Protect your local memories → Manage encryption and backups**.
+2. Expand **Protect your local notes → Manage encryption and backups**.
 3. Expand **Restore an encrypted vault backup**.
 4. Select the encrypted JSON backup.
 5. Enter its original passphrase.
 6. Confirm the replacement of the destination browser's local library.
-7. Verify that the restored memories are present.
+7. Verify that the restored notes are present.
 8. Lock, refresh, and unlock the vault to confirm recovery.
 
-Restoration replaces the destination's local library. Back up any existing memories before restoring.
+Restoration replaces the destination's local library. Back up any existing notes before restoring.
 
 Local vaults do not automatically synchronize across computers.
 

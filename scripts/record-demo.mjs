@@ -417,7 +417,7 @@ async function main() {
 
     await caption(
       page,
-      "01 / EXAMPLE MEMORIES",
+      "01 / EXAMPLE NOTES",
       "Load three sample notes into an isolated browser library."
     );
 
@@ -607,7 +607,7 @@ async function main() {
         () =>
           document.querySelector("#toast")
             ?.textContent ===
-          "Memory saved in this browser and Meko Cloud.",
+          "Note saved in this browser and Meko Cloud.",
         undefined,
         { timeout: 45000 }
       );
@@ -637,7 +637,7 @@ async function main() {
       await page.waitForFunction(() =>
         document.querySelector("#toast")
           ?.textContent ===
-        "Memory saved in this browser."
+        "Note saved in this browser."
       );
 
       await caption(
@@ -859,7 +859,7 @@ async function main() {
     await caption(
       page,
       "CONTEXTKEEPER / CSC 193A",
-      "Local memories · Meko Cloud · Optional encryption · Backup and recovery",
+      "Local notes · Meko Cloud · Optional encryption · Backup and recovery",
       5400
     );
 

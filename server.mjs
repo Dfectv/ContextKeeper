@@ -115,7 +115,7 @@ async function handleMekoRequest(req, res, route) {
         body.title.length > 80 ||
         body.content.length > 2000
       ) {
-        sendJSON(res, 400, { error: "Enter a valid title and memory." });
+        sendJSON(res, 400, { error: "Enter a valid title and note." });
         return;
       }
 
