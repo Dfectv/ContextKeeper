@@ -4,7 +4,7 @@
  * PBKDF2-HMAC-SHA-256 derives a NON-EXTRACTABLE key from the passphrase.
  * Do not persist the passphrase or CryptoKey.
  */
-export const VAULT_STORAGE_KEY = "contextkeeper.memories.encrypted.v1";
+export const VAULT_STORAGE_KEY = "contextkeeper.notes.encrypted.v1";
 export const VAULT_FORMAT = "contextkeeper.encrypted.v1";
 export const VAULT_KDF_ITERATIONS = 600_000;
 const AAD = new TextEncoder().encode(VAULT_FORMAT);
@@ -70,10 +70,10 @@ async function derive(passphrase, salt) {
   );
 }
 
-async function encryptWithSalt(key, memories, salt) {
-  if (!Array.isArray(memories)) throw new Error("Invalid vault memory collection.");
+async function encryptWithSalt(key, notes, salt) {
+  if (!Array.isArray(notes)) throw new Error("Invalid vault note collection.");
   const iv = randomBytes(12);
-  const plaintext = utf8.encode(JSON.stringify({ version: 1, memories }));
+  const plaintext = utf8.encode(JSON.stringify({ version: 1, notes }));
   const encrypted = await getCrypto().subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: AAD, tagLength: 128 }, key, plaintext
   );
@@ -85,18 +85,18 @@ async function encryptWithSalt(key, memories, salt) {
   };
 }
 
-export async function encryptVault(key, memories, existingEnvelope) {
+export async function encryptVault(key, notes, existingEnvelope) {
   const envelope = parseVaultEnvelope(existingEnvelope);
-  return encryptWithSalt(key, memories, base64ToBytes(envelope.salt, 16));
+  return encryptWithSalt(key, notes, base64ToBytes(envelope.salt, 16));
 }
 
-export async function createVault(passphrase, memories) {
+export async function createVault(passphrase, notes) {
   if (typeof passphrase !== "string" || passphrase.length < 12) {
     throw new Error("Use a passphrase of at least 12 characters.");
   }
   const salt = randomBytes(16);
   const key = await derive(passphrase, salt);
-  const envelope = await encryptWithSalt(key, memories, salt);
+  const envelope = await encryptWithSalt(key, notes, salt);
   return { key, envelope };
 }
 
@@ -109,12 +109,27 @@ export async function unlockVault(passphrase, rawEnvelope) {
     key, data
   );
   const parsed = JSON.parse(utf8Decode.decode(decrypted));
-  if (parsed?.version !== 1 || !Array.isArray(parsed.memories) || parsed.memories.length > 250 ||
-      parsed.memories.some(m => !m || typeof m !== "object" ||
-        typeof m.id !== "string" || !m.id ||
-        typeof m.title !== "string" || !m.title.trim() ||
-        typeof m.content !== "string" || !m.content.trim())) {
-    throw new Error("The decrypted vault contains invalid memories.");
+
+  const isObject = parsed !== null &&
+    typeof parsed === "object" &&
+    !Array.isArray(parsed);
+
+  const hasNotes = isObject && Object.hasOwn(parsed, "notes");
+  const hasLegacyMemories = isObject &&
+    Object.hasOwn(parsed, "memories");
+
+  const notes = hasNotes ? parsed.notes : parsed?.memories;
+
+  if (parsed?.version !== 1 ||
+      hasNotes === hasLegacyMemories ||
+      !Array.isArray(notes) ||
+      notes.length > 250 ||
+      notes.some(note => !note || typeof note !== "object" ||
+        typeof note.id !== "string" || !note.id ||
+        typeof note.title !== "string" || !note.title.trim() ||
+        typeof note.content !== "string" || !note.content.trim())) {
+    throw new Error("The decrypted vault contains invalid notes.");
   }
-  return { key, memories: parsed.memories };
+
+  return { key, notes };
 }

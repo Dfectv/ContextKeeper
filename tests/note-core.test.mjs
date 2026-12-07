@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {
   words,
   tagsFromText,
-  validateMemory,
-  rankMemories,
-  filterMemories,
-  parseImportedMemories
-} from '../memory-core.mjs';
+  validateNote,
+  rankNotes,
+  filterNotes,
+  parseImportedNotes
+} from '../note-core.mjs';
 
 const base = {
   id: 'one',
@@ -28,12 +28,12 @@ test('parses unique tags', () => {
   assert.deepEqual(tagsFromText('School, web, school'), ['school', 'web']);
 });
 
-test('validates memory and rejects empty content', () => {
-  assert.equal(validateMemory(base).title, base.title);
-  assert.equal(validateMemory({ ...base, content: '  ' }), null);
+test('validates note and rejects empty content', () => {
+  assert.equal(validateNote(base).title, base.title);
+  assert.equal(validateNote({ ...base, content: '  ' }), null);
 });
 
-test('ranks relevant memory first', () => {
+test('ranks relevant note first', () => {
   const list = [
     base,
     {
@@ -46,26 +46,35 @@ test('ranks relevant memory first', () => {
   ];
 
   assert.equal(
-    rankMemories(list, 'When is the project deadline?')[0].memory.id,
+    rankNotes(list, 'When is the project deadline?')[0].note.id,
     'one'
   );
 });
 
 test('no match returns empty set', () => {
-  assert.equal(rankMemories([base], 'unicorn').length, 0);
+  assert.equal(rankNotes([base], 'unicorn').length, 0);
 });
 
 test('category and text filtering', () => {
-  assert.equal(filterMemories([base], 'deadline', 'Fact').length, 1);
+  assert.equal(filterNotes([base], 'deadline', 'Fact').length, 1);
 });
 
 test('rejects invalid import objects', () => {
-  assert.throws(() => parseImportedMemories('{"bad":true}'));
+  assert.throws(() => parseImportedNotes('{"bad":true}'));
 });
 
 test('imports saved format', () => {
   assert.equal(
-    parseImportedMemories(JSON.stringify({ version: 1, memories: [base] })).length,
+    parseImportedNotes(JSON.stringify({ version: 1, notes: [base] })).length,
+    1
+  );
+});
+
+test("imports the new notes backup format", () => {
+  assert.equal(
+    parseImportedNotes(
+      JSON.stringify({ version: 1, notes: [base] })
+    ).length,
     1
   );
 });

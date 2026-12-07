@@ -17,7 +17,7 @@ const mode = process.argv[2] || "search";
 const conversationId = randomUUID();
 const agentId = "contextkeeper";
 
-const testMemory =
+const testNote =
   "The ContextKeeper demonstration app has a navy blue " +
   "background and a mint green accent color.";
 
@@ -30,7 +30,7 @@ if (!apiKey || !datapackId) {
 }
 
 if (!["add", "search"].includes(mode)) {
-  console.error("Usage: node test-meko-memory.mjs add|search");
+  console.error("Usage: node meko-note-smoke.mjs add|search");
   process.exit(1);
 }
 
@@ -99,17 +99,17 @@ try {
   console.log("Connected successfully.");
 
   if (mode === "add") {
-    console.log("\nSaving test memory...");
+    console.log("\nSaving test note...");
 
     const saved = await callMeko("memory_add", {
-      text: testMemory
+      text: testNote
     });
 
     console.log("memory_add response:");
     console.log(JSON.stringify(saved, null, 2));
   }
 
-  console.log("\nSearching for the test memory...");
+  console.log("\nSearching for the test note...");
   console.log(`Question: ${testQuestion}`);
 
   const result = await callMeko("memory_search", {

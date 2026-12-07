@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 import {
-  addMekoMemory,
+  addMekoNote,
   mekoIsConfigured,
-  searchMekoMemories
+  searchMekoNotes
 } from "./meko-service.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -17,8 +17,9 @@ const files = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
-  ["/memory-core.mjs", ["memory-core.mjs", "text/javascript; charset=utf-8"]],
-  ["/vault-crypto.mjs", ["vault-crypto.mjs", "text/javascript; charset=utf-8"]]
+  ["/note-core.mjs", ["note-core.mjs", "text/javascript; charset=utf-8"]],
+  ["/vault-crypto.mjs", ["vault-crypto.mjs", "text/javascript; charset=utf-8"]],
+  ["/note-storage-migration.mjs", ["note-storage-migration.mjs", "text/javascript; charset=utf-8"]]
 ]);
 
 function sendJSON(res, statusCode, data) {
@@ -61,7 +62,9 @@ async function handleMekoRequest(req, res, route) {
     return;
   }
 
-  const isSave = route === "/api/meko/memories";
+  const isSave =
+    route === "/api/meko/notes" ||
+    route === "/api/meko/memories";
   const isSearch = route === "/api/meko/search";
 
   if (!isSave && !isSearch) {
@@ -119,8 +122,15 @@ async function handleMekoRequest(req, res, route) {
         return;
       }
 
-      const memory = await addMekoMemory(body);
-      sendJSON(res, 201, { memory });
+      const note = await addMekoNote(body);
+      // Preserve the old response field for legacy API clients.
+      sendJSON(
+        res,
+        201,
+        route === "/api/meko/memories"
+          ? { memory: note }
+          : { note }
+      );
       return;
     }
 
@@ -133,7 +143,7 @@ async function handleMekoRequest(req, res, route) {
       return;
     }
 
-    const matches = await searchMekoMemories(body.query);
+    const matches = await searchMekoNotes(body.query);
     sendJSON(res, 200, { matches });
   } catch (error) {
     const code = error.statusCode || 502;

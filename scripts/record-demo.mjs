@@ -1,11 +1,11 @@
 /**
- * ContextKeeper v6: silent demonstration of local memory,
+ * ContextKeeper v6: silent demonstration of local notes,
  * optional Meko Cloud, and the encrypted browser vault.
  *
  * Start the server with npm start, then run npm run demo:video.
  *
  * The recorder uses an isolated Playwright browser context.
- * Meko may receive ONE harmless demo memory in "once" mode.
+ * Meko may receive ONE harmless demo note in "once" mode.
  *
  * DEMO_CLOUD_MODE=read-only prevents new Meko writes.
  * DEMO_VAULT_PASSPHRASE is a disposable demonstration password.
@@ -407,7 +407,7 @@ async function main() {
     await caption(
       page,
       "CONTEXTKEEPER",
-      "A personal memory notebook with optional cloud storage and encryption.",
+      "A personal note-taking application with optional cloud storage and encryption.",
       5300
     );
 
@@ -431,39 +431,39 @@ async function main() {
     await section(page, "#library");
     await sleep(2200);
 
-    // 02 — Create a local memory.
+    // 02 — Create a local note.
 
     await section(page, "#editor");
 
     await caption(
       page,
       "02 / CREATE A NOTE",
-      "One form organizes a memory by category, tags, and importance."
+      "One form organizes a note by category, tags, and importance."
     );
 
-    await type(page, "#memoryTitle", LOCAL_TITLE);
+    await type(page, "#noteTitle", LOCAL_TITLE);
 
     await type(
       page,
-      "#memoryContent",
+      "#noteContent",
       LOCAL_BODY,
       12
     );
 
     await select(
       page,
-      "#memoryCategory",
+      "#noteCategory",
       "Decision"
     );
 
     await type(
       page,
-      "#memoryTags",
+      "#noteTags",
       "demo, project",
       28
     );
 
-    await click(page, "#memoryPinned");
+    await click(page, "#notePinned");
     await sleep(2200);
     await click(page, "#saveButton");
 
@@ -481,7 +481,7 @@ async function main() {
 
     await sleep(2400);
 
-    // 03 — Search local memories.
+    // 03 — Search local notes.
 
     await section(page, "#recallForm");
 
@@ -578,12 +578,12 @@ async function main() {
       );
     }
 
-    await type(page, "#memoryTitle", CLOUD_TITLE);
-    await type(page, "#memoryContent", CLOUD_BODY, 12);
+    await type(page, "#noteTitle", CLOUD_TITLE);
+    await type(page, "#noteContent", CLOUD_BODY, 12);
 
     await type(
       page,
-      "#memoryTags",
+      "#noteTags",
       "demo, meko, cloud",
       22
     );
@@ -651,17 +651,17 @@ async function main() {
     await sleep(1300);
 
     // Remove only the isolated local copy.
-    // The saved Meko memory remains untouched.
+    // The saved Meko note remains untouched.
 
     const cloudCard = page
-      .locator("#memoryList .memory-card")
+      .locator("#noteList .note-card")
       .filter({ hasText: CLOUD_TITLE });
 
     page.once("dialog", dialog => dialog.accept());
 
     await click(
       page,
-      `#memoryList .memory-card:has(h3:text-is('${CLOUD_TITLE}')) .delete-action`
+      `#noteList .note-card:has(h3:text-is('${CLOUD_TITLE}')) .delete-action`
     );
 
     await cloudCard.waitFor({
@@ -746,10 +746,10 @@ async function main() {
 
     const storageCheck = await page.evaluate(() => ({
       plain: localStorage.getItem(
-        "contextkeeper.memories.v1"
+        "contextkeeper.notes.v1"
       ),
       encrypted: localStorage.getItem(
-        "contextkeeper.memories.encrypted.v1"
+        "contextkeeper.notes.encrypted.v1"
       )
     }));
 
@@ -807,7 +807,7 @@ async function main() {
     await caption(
       page,
       "10 / LOCKED AFTER REFRESH",
-      "Refreshing the browser does not automatically unlock encrypted memories."
+      "Refreshing the browser does not automatically unlock encrypted notes."
     );
 
     // Unlock using the disposable demo passphrase.

@@ -1,17 +1,17 @@
 /**
- * Pure Meko response parsing, cloud memory formatting, and search reranking.
+ * Pure Meko response parsing, cloud note formatting, and search reranking.
  * Meko's original similarity scores are preserved for display.
  */
-import { words } from "./memory-core.mjs";
+import { words } from "./note-core.mjs";
 
-export function formatMekoMemory({ title, content }) {
+export function formatMekoNote({ title, content }) {
   const safeTitle = typeof title === "string" ? title.trim().slice(0, 80) : "";
   const safeContent = typeof content === "string"
     ? content.trim().slice(0, 2000)
     : "";
 
   if (!safeTitle || !safeContent) {
-    throw new Error("Both a title and memory content are required.");
+    throw new Error("Both a title and note content are required.");
   }
 
   return `Title: ${safeTitle}\nMemory: ${safeContent}`;
@@ -74,8 +74,8 @@ export function normalizeMekoMatches(response, query = "") {
   return data.results
     .filter(item => item && typeof item.memory === "string")
     .map((item, index) => {
-      const memoryWords = new Set(words(item.memory));
-      const matchedTerms = queryWords.filter(word => memoryWords.has(word));
+      const noteWords = new Set(words(item.memory));
+      const matchedTerms = queryWords.filter(word => noteWords.has(word));
 
       return {
         id: String(item.id || ""),
